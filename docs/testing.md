@@ -9,7 +9,7 @@ order: 60
 
 ```bash
 vendor/bin/phpunit                                   # checked out on its own
-vendor/bin/phpunit -c vendor/omnibase/ledger         # from an application that requires it
+vendor/bin/phpunit -c vendor/omnipack/ledger         # from an application that requires it
 ```
 
 The tests need no database: entities are built in memory and repositories are stubs
@@ -24,7 +24,7 @@ In omnisense/omnibase's harness, with this checkout and the omnibank workspace m
 
 ```bash
 docker run --rm --network none \
-    -v "$PWD":/srv/demo/vendor/omnibase/ledger:ro \
+    -v "$PWD":/srv/demo/vendor/omnipack/ledger:ro \
     -v ~/Sites/omnibank:/srv/omnibank:ro \
     omnisense/omnibase-harness test ledger
 ```
@@ -45,7 +45,7 @@ omnibill's `core`, `afnor`, `email`, `odoo` and `pennylane` from `OMNIBILL_PATH`
 
 ```bash
 docker run --rm --network none \
-    -v "$PWD":/srv/demo/vendor/omnibase/ledger:ro \
+    -v "$PWD":/srv/demo/vendor/omnipack/ledger:ro \
     -v ~/Sites/omnibank:/srv/omnibank:ro \
     -v ~/Sites/omnisense-contracts:/srv/omnisense-contracts:ro \
     -v ~/Sites/omnibill:/srv/omnibill:ro \

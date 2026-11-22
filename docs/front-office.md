@@ -7,7 +7,7 @@ order: 34
 
 The day-to-day reconciliation, for whoever keeps the books, has a screen of its own outside the
 back office: `/comptabilite` (`Controller\Front\BankReviewController`, French paths as
-omnibase/estate's spaces have). The back office's reconciliation page
+omnipack/estate's spaces have). The back office's reconciliation page
 (`ledger_admin_reconcile`) stays, for monitoring and the technical side. Both go through the
 same service, `Reconciliation\Desk`, and from there through the `Reconciler`: one
 implementation, the same events.
@@ -100,7 +100,7 @@ deleted in place. A rule split over several parts is changed in the back office.
 `Bank\Receipts` files a line's receipt - a photo (JPEG, PNG, WebP, HEIC, GIF) or a PDF, up to
 `receipts.max_size` - dropped on its row or chosen (`a`):
 
-- with omnibase/drive installed, in the drive (the Partage), under `receipts.folder`
+- with omnipack/drive installed, in the drive (the Partage), under `receipts.folder`
   (« Comptabilité/Justificatifs ») then the line's year and month, named after the line
   (« 2026-10-31 Monoprix -89,16.jpg »), beside a file of that name rather than over it; the top
   folder made for `receipts.audience` (the team) when the ledger creates it;
@@ -122,7 +122,7 @@ The bundle writes `ledger-front-*`, `ledger-review-*`, `ledger-row-*` markup
 `--ledger-in`, `--ledger-sure`, `--ledger-likely`, `--ledger-possible`, `--ledger-warn`,
 `--ledger-radius`, `--ledger-current`. A site sets them (and its fonts, its dark mode) in its own
 style, or overrides a template in `templates/bundles/LedgerBundle/front/`. The layout extends
-`layout/layout1.html.twig`, as omnibase/estate's spaces do. `public/js/review.js` (no
+`layout/layout1.html.twig`, as omnipack/estate's spaces do. `public/js/review.js` (no
 dependency, every listener on the document, so a page swapped in by transparent.js or Turbo
 works) makes it the keyboard screen; without it the states and the filters are plain links and
 a form. `assets:install` publishes both under `bundles/ledger/`.

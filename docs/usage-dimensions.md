@@ -69,4 +69,4 @@ final class UnitLabeler implements DimensionLabelerInterface
 
 `Dimension\Dimensions::labels($axis, $values)` asks them; a value nobody names is its own
 label. An axis's own name is the translation `dimension.<axis>` of the `ledger` domain (unit,
-owner, ownership are there), else its key. omnibase/estate names `unit`.
+owner, ownership are there), else its key. omnipack/estate names `unit`.

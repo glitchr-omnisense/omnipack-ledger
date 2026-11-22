@@ -1,4 +1,4 @@
-# omnibase/ledger
+# omnipack/ledger
 
 Double-entry accounting for [omnibase](https://github.com/glitchr-omnisense/omnibase) applications, with bank feeds through [omnisense/omnibank](https://github.com/glitchr-omnisense/omnibank) and bank **reconciliation**. It was written for French real-estate companies (SCI): rent notices, tenants' payments, supplier invoices, a loan, card payments through Stripe.
 
@@ -27,7 +27,7 @@ Double-entry accounting for [omnibase](https://github.com/glitchr-omnisense/omni
   - the **bilan** at a date: net fixed assets, receivables, other receivables, cash; equity (with the year's result, and earlier results not yet closed), loans, tenants' deposits, suppliers, associates' current accounts, other debts. Class 4 and 5 accounts go by their balance (a tenant in credit is a debt). Actif equals passif.
 
   Every report counts draft entries as well as validated ones: they say what the books say today. The statements print without the admin's chrome and download as CSV (`?format=csv`).
-- **Back office** (omnibase/admin):
+- **Back office** (omnipack/admin):
   - CRUD screens for every entity. A record is created from its "new" form (books, journals, accounts, fiscal years, parties, reconciliation rules); its book - and a journal's code, an account's number - are chosen then and only shown on "edit". What the database would refuse is said by the form: a second journal of the same code in a book, a second account of the same number, a fiscal year that ends before it starts, a party's reference already taken. A party's auxiliary account left empty is numbered from its kind and reference (411…, 401…)
   - the reconciliation page, statement upload, bank connection
   - the reports
@@ -36,13 +36,13 @@ Double-entry accounting for [omnibase](https://github.com/glitchr-omnisense/omni
 ## Requirements
 
 - PHP 8.2+, `ext-sodium`
-- `omnisense/omnibase` 7.0 or later (7.x), `omnibase/admin`
+- `omnisense/omnibase` 7.0 or later (7.x), `omnipack/admin`
 - `omnisense/omnibank` 1.x with the gateways you use (`omnibank/files`, `omnibank/qonto`, `omnibank/powens`, `omnibank/bridge`). Without it, the ledger, lettering and reports still work, and the bank screens say Omnibank is missing.
 
 ## Installation
 
 ```bash
-composer require omnibase/ledger omnibank/files
+composer require omnipack/ledger omnibank/files
 ```
 
 ```php
@@ -191,7 +191,7 @@ Every refusal is a `Base\Ledger\Exception\LedgerException`. The subclasses are `
 The tests need no database. Entities are built in memory and repositories are stubs. The mapping is checked against a MySQL schema. The statement uploads go through Omnibank's real `files` gateway.
 
 ```bash
-vendor/bin/phpunit   # standalone, or from a host: vendor/bin/phpunit -c vendor/omnibase/ledger
+vendor/bin/phpunit   # standalone, or from a host: vendor/bin/phpunit -c vendor/omnipack/ledger
 ```
 
 ## Licence

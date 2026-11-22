@@ -1,4 +1,4 @@
-# omnibase/ledger
+# omnipack/ledger
 
 Double-entry accounting for the sites built on
 [omnisense/omnibase](https://github.com/glitchr-omnisense/omnibase): books, a French chart of
@@ -7,10 +7,10 @@ accounts (PCG), journals, fiscal years, parties and lettering, bank feeds throug
 bank lines with ranked suggestions, and the reports a French accountant reads - trial
 balance, general ledger, open items, compte de résultat, bilan, the VAT return (CA3, CA12),
 FEC - and analytic axes on entry lines (per unit, per owner). It is a Symfony bundle
-(`Base\Ledger\LedgerBundle`) on the core 3 or 4, with its back office on omnibase/admin.
+(`Base\Ledger\LedgerBundle`) on the core 3 or 4, with its back office on omnipack/admin.
 
 It was written for French real-estate companies (SCI): rent notices, tenants' payments,
-supplier invoices, a loan, card payments through Stripe. omnibase/estate posts its rent
+supplier invoices, a loan, card payments through Stripe. omnipack/estate posts its rent
 calls, payments and work invoices to it.
 
 The rules it keeps:

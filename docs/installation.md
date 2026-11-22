@@ -8,7 +8,7 @@ order: 10
 ## Requirements
 
 What `composer.json` requires: PHP 8.2 or later, `ext-sodium`, `doctrine/orm` 2.15 or 3,
-`omnisense/omnibase` 7.0 or later (7.x), `omnibridge/symfony` 3.0 or later, `omnibase/admin`,
+`omnisense/omnibase` 7.0 or later (7.x), `omnibridge/symfony` 3.0 or later, `omnipack/admin`,
 `omnisense/omnibank` 1.x, and `symfony/config`, `console`, `dependency-injection`,
 `doctrine-bridge`, `http-kernel`, `security-bundle` and `validator` 6, 7 or 8.
 
@@ -25,7 +25,7 @@ What it suggests:
 ## The bundle
 
 ```bash
-composer require omnibase/ledger omnibank/files
+composer require omnipack/ledger omnibank/files
 ```
 
 ```php
@@ -79,7 +79,7 @@ ledger_controller:
 
 This imports the back-office pages under `/admin/ledger` (reconciliation, bank, reports) and
 the public webhook `/ledger/bank/{gateway}/webhook`. The CRUD screens' routes are generated
-by omnibase/admin's `base_admin` loader. Every route is in the [Reference](reference.md#routes).
+by omnipack/admin's `base_admin` loader. Every route is in the [Reference](reference.md#routes).
 
 ## Configuration
 

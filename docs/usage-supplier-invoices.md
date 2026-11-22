@@ -42,7 +42,7 @@ ledger:
   asks the gateway for what arrived since the cursor it kept (`ledger_invoice_inbox`), page after
   page, asking for the invoices only (omnibill's `Receive` with `[FlowKind::INVOICE]`: the
   platform's search filtered by `flowType`): the statuses about the application's own invoices
-  stay for the bundle that sent them (omnibase/marketplace), read with a cursor of its own.
+  stay for the bundle that sent them (omnipack/marketplace), read with a cursor of its own.
 - **By hand**: a supplier who still mails its invoices (the `omnibill/email` route carries no
   incoming flow) - the file dropped on the page, or `ledger:invoices:receive --file=FA-77.pdf`.
 
@@ -54,7 +54,7 @@ Either way `SupplierInvoices::import()`:
 2. checks it against what the book received: the same supplier (its SIREN, else its VAT number,
    else its name) and number is a **duplicate** - kept for the record, pointing to the first one,
    never proposed. The same file dropped twice by hand gives back the invoice already there;
-3. files it with the receipts (`Bank\Receipts::file()`: omnibase/drive's
+3. files it with the receipts (`Bank\Receipts::file()`: omnipack/drive's
    « Comptabilité/Justificatifs/<year>/<month> » when installed, `ledger.receipts.directory`
    otherwise), named « 2026-11-03 EDF Entreprises FA-2026-118.pdf »;
 4. proposes (`Omnibill\Invoice\InvoiceProposer`): the supplier matched by its SIREN (the

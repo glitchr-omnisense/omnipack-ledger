@@ -36,13 +36,13 @@ ledger:
         max_advance_days:     45
     receipts:
 
-        # Where a bank line's receipt is filed in omnibase/drive when it is installed (the Partage): this folder, then the year and the month of the line.
+        # Where a bank line's receipt is filed in omnipack/drive when it is installed (the Partage): this folder, then the year and the month of the line.
         folder:               Comptabilité/Justificatifs
 
         # Who sees that folder in the drive when the ledger makes it (a drive audience's key): the team by default.
         audience:             staff
 
-        # Where the receipts are kept without omnibase/drive: a directory never served directly.
+        # Where the receipts are kept without omnipack/drive: a directory never served directly.
         directory:            '%kernel.project_dir%/var/storage/ledger/receipts'
 
         # The largest receipt taken, in bytes.
@@ -79,7 +79,7 @@ ledger:
 | `reconciliation.max_advance_days` | int, 0 or more | `45` | `Matcher` | how long before an open item's date a bank line may settle it |
 | `receipts.folder` | string | `Comptabilité/Justificatifs` | `Bank\Receipts` | the drive folder receipts are filed under (then year/month) |
 | `receipts.audience` | string, null | `staff` | `Bank\Receipts` | the drive audience of that folder when the ledger makes it |
-| `receipts.directory` | string | `%kernel.project_dir%/var/storage/ledger/receipts` | `Bank\Receipts` | where receipts go without omnibase/drive |
+| `receipts.directory` | string | `%kernel.project_dir%/var/storage/ledger/receipts` | `Bank\Receipts` | where receipts go without omnipack/drive |
 | `receipts.max_size` | int, bytes | `15728640` | `Bank\Receipts` | the largest receipt taken |
 | `invoices.gateway` | string, null | `null` | `Omnibill\Invoice\SupplierInvoices` | the omnibill gateway suppliers' invoices arrive through; null: the first that receives |
 | `invoices.default_account` | string, null | `null` | `Omnibill\Invoice\InvoiceProposer` | the expense account proposed for a supplier without history; null: a person chooses |
@@ -116,9 +116,9 @@ service is private.
   `Omnibill\Registry` as `$registry` (`nullOnInvalid()`); `LedgerExtension::prepend()` maps
   `Omnibill/Entity/` then (mapping `LedgerOmnibill`). Without it, `Omnibill/` is excluded and its
   admin controllers take their services as `null` and answer 404.
-- When omnibase/admin is installed: `Controller/Admin/` (tagged
+- When omnipack/admin is installed: `Controller/Admin/` (tagged
   `controller.service_arguments`) and `Admin/` (the two widget types, autoconfigured as
-  omnibase/admin widget types).
+  omnipack/admin widget types).
 
 Autoconfiguration the bundle relies on:
 

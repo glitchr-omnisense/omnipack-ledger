@@ -5,7 +5,7 @@ order: 35
 
 # The back office
 
-The screens are loaded when omnibase/admin is installed (`config/services.php` checks for
+The screens are loaded when omnipack/admin is installed (`config/services.php` checks for
 `Base\Admin\Controller\AbstractCrudController`). Their labels are in French, as the books
 are. The back office is for monitoring and the technical side; the day-to-day reconciliation
 has its own screen in the front office ([The front office's bank screen](front-office.md)),
@@ -41,11 +41,11 @@ final class AssociateBookAccess implements BookAccessInterface
 ```
 
 `BookAccessInterface` is autoconfigured (tag `ledger.book_access`): implementing it is
-enough. omnibase/estate's `Ledger\AssociateBookAccess` is one.
+enough. omnipack/estate's `Ledger\AssociateBookAccess` is one.
 
 Every ledger CRUD uses `LedgerAdminTrait`: reading a record takes `LEDGER_VIEW`
 (`setEntityPermission`), the actions that write (`NEW`, `EDIT`, `DELETE`, `BATCH_DELETE`, the
-three saves) `LEDGER_MANAGE` - not omnibase/admin's default super-administrator. The pages
+three saves) `LEDGER_MANAGE` - not omnipack/admin's default super-administrator. The pages
 below are `#[IsGranted('LEDGER_VIEW')]` as a whole, and check `LEDGER_MANAGE` on the record
 for what changes something.
 
@@ -121,7 +121,7 @@ user may view:
 
 ### The bank cards
 
-Twelve cards of omnibase/admin's palette (`Base\Ledger\Admin\Widget\Bank\*WidgetType`,
+Twelve cards of omnipack/admin's palette (`Base\Ledger\Admin\Widget\Bank\*WidgetType`,
 `@Ledger/admin/widget/bank/*.html.twig`), read from the precomputed rows
 ([Bank feeds](usage-bank.md#what-the-dashboard-reads)) through `Base\Ledger\Bank\Dashboard`, for
 the bank accounts of the books the user may view:
@@ -141,7 +141,7 @@ the bank accounts of the books the user may view:
 | `ledger_bank_freshness` | each account's last sync, the stale first (3 days for an API, 35 for statements), sync or upload | - |
 | `ledger_bank_movements` | the eight largest lines of the period (the one card that reads lines, by an indexed query) | 1m |
 
-Each takes two parameters, set in the layout editor through the card's ⋮ panel (omnibase/admin's
+Each takes two parameters, set in the layout editor through the card's ⋮ panel (omnipack/admin's
 generic `[data-widget-settings-*]` panel) or in code: `period` (`10d`, `1m`, `3m`, `6m`, `12m`) for
 the cards with one, and `accounts` (bank account ids; none is every account). The cards about cash
 (statistics, categories, counterparties, recurring, forecast, transfers, movements) leave the
@@ -153,7 +153,7 @@ yield MenuItem::block('ledger_bank_balance', 'Solde agrégé', 'fa-solid fa-sack
 yield MenuItem::block('ledger_bank_statistics', 'Statistiques générales', 'fa-solid fa-chart-column')->setSize(4)->setParams(['period' => '12m']);
 ```
 
-Each card is omnibase/admin's dashboard card (`.dash-card`): its title above the white panel with
+Each card is omnipack/admin's dashboard card (`.dash-card`): its title above the white panel with
 what it covers and its actions, tinted rows that alternate, labels in the text face (no small
 capitals). The balance, the transfers and the reconciliation are compact cards: two to a row on a
 phone. `ledger_books` shows the fiscal year as rows (income, expenses, result, receivables,
@@ -167,7 +167,7 @@ of the others when one or two buckets tower over them (more than 2.2 times the n
 above, a note under the chart saying so - a heavy month (a term deposit opened) no longer flattens
 the eleven others; no logarithmic scale, which would misstate the bars' proportions.
 
-The charts are markup - inline SVG and CSS on omnibase/admin's tokens, light and dark - not
+The charts are markup - inline SVG and CSS on omnipack/admin's tokens, light and dark - not
 Chart.js: admin's analytics cards draw with the line controller of omnisense/omnibase's
 `admin-charts` build only, a donut or bars would mean rebuilding that core's assets, and markup
 needs no script to start in a card the palette inserts. The series take the validated categorical

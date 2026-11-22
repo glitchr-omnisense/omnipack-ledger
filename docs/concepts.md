@@ -134,7 +134,7 @@ ledger `account` (`512x`) and `journal` (`BQ`, `BQ2`...), `lastSyncedAt`, and th
 A bank account may hold money for third parties, not the company's own: `escrow`
 (`isEscrow()`, « Compte séquestre » on its screen) marks a property manager's escrow account
 (compte séquestre, loi Hoguet) - the owners' rents arrive there, their payouts leave from it.
-`BankAccountRepository::escrowFor($book)` gives the book's (omnibase/estate's `management`
+`BankAccountRepository::escrowFor($book)` gives the book's (omnipack/estate's `management`
 activity posts its owners' money to it).
 
 `BankLine` (`ledger_bank_line`, unique on bank account and external id, indexed on account

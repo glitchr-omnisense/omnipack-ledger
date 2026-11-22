@@ -225,7 +225,7 @@ their console if wanted.
 
 `Base\Ledger\Security\StateCipher` seals a connection's state (the provider's tokens, its
 user) with sodium's secretbox (XSalsa20-Poly1305), under the SHA-256 of
-`omnibase/ledger bank connection|<ledger.secret>`; the result is `v1:` and the base64 of the
+`omnipack/ledger bank connection|<ledger.secret>`; the result is `v1:` and the base64 of the
 nonce and the ciphertext. Each seal uses a new nonce. A state sealed under another secret, or
 altered, does not open (`BankException`: "Connect the bank again."). An empty secret is an
 `InvalidArgumentException` when the service is built.
