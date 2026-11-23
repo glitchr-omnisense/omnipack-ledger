@@ -34,8 +34,9 @@ class ExtensionTest extends TestCase
         }
         self::assertNull($container->getParameter('ledger.invoices.gateway'));
         self::assertNull($container->getParameter('ledger.accounting.gateway'));
-        $mappings = $container->getExtensionConfig('doctrine')[0]['orm']['mappings'] ?? [];
-        self::assertSame('Base\\Ledger\\Omnibill\\Entity', $mappings['LedgerOmnibill']['prefix'] ?? null);
+        $folders = $container->getExtensionConfig('base')[0]['entity_folders']['include'] ?? [];
+        self::assertSame(['Base\\Ledger\\Omnibill\\Entity'], array_values($folders), 'the folder given to the entities\' discovery');
+        self::assertSame(realpath(\dirname(__DIR__, 2).'/src/Omnibill/Entity'), realpath((string) array_key_first($folders)));
     }
 
     public function testTheControllersTakeOmnibillsSideAsOptional(): void

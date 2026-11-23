@@ -6,7 +6,7 @@ Double-entry accounting for [omnibase](https://github.com/glitchr-omnisense/omni
 - **Posting.**
   - Entries come in through `Posting::post()`, which refuses an unbalanced entry, a negative or two-sided line, an unknown account or journal, and a date in the locked period.
   - Posting the same `source` twice returns the first entry.
-  - A validated entry is numbered per fiscal year (`2026-000042`) and frozen. A Doctrine listener refuses any change to it except lettering. A wrong entry is corrected with `Posting::reverse()`.
+  - A validated entry is numbered per fiscal year (`2026-000042`) and frozen. A lifecycle listener refuses any change to it except lettering. A wrong entry is corrected with `Posting::reverse()`.
 - **Parties and lettering.**
   - Tenants, suppliers and associates each get an auxiliary account (`411U3`, `401EDF`, `455M1`).
   - Lettering ties lines that cancel out, such as a rent notice and its payment. Open items are the lines that are not lettered yet.
@@ -36,7 +36,8 @@ Double-entry accounting for [omnibase](https://github.com/glitchr-omnisense/omni
 ## Requirements
 
 - PHP 8.2+, `ext-sodium`
-- `omnisense/omnibase` 7.0 or later (7.x), `omnipack/admin`
+- `omnisense/omnibase` 7.2 or later (7.x), `omnibridge/symfony` 3.2, `omnipack/admin`
+- A persistence bridge, the site's choice: `omnibridge/doctrine` (with Doctrine's ORM and DoctrineBundle, which the site requires itself) or `omnibridge/eloquent`. The bundle requires no Doctrine package since 3.0.
 - `omnisense/omnibank` 1.x with the gateways you use (`omnibank/files`, `omnibank/qonto`, `omnibank/powens`, `omnibank/bridge`). Without it, the ledger, lettering and reports still work, and the bank screens say Omnibank is missing.
 
 ## Installation
@@ -83,10 +84,10 @@ omnibank:
         bridge: { factory: bridge, options: { ... } }
 ```
 
-Then generate the migration. The bundle ships none: its tables are `ledger_*`.
+Then make the tables. The bundle ships no migration: its tables are `ledger_*`, found by themselves on either persistence. With Doctrine, a migration (`make:migration && doctrine:migrations:migrate`); with omnibridge/eloquent, `omnibridge:schema:create` on an empty database and `omnibridge:schema:update --force` after an upgrade.
 
 ```bash
-bin/console make:migration && bin/console doctrine:migrations:migrate
+bin/console make:migration && bin/console doctrine:migrations:migrate     # or: bin/console omnibridge:schema:create
 bin/console ledger:chart:seed "<book id, SIREN or name>"
 ```
 

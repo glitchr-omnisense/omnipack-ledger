@@ -7,10 +7,12 @@ order: 10
 
 ## Requirements
 
-What `composer.json` requires: PHP 8.2 or later, `ext-sodium`, `doctrine/orm` 2.15 or 3,
-`omnisense/omnibase` 7.0 or later (7.x), `omnibridge/symfony` 3.0 or later, `omnipack/admin`,
+What `composer.json` requires: PHP 8.2 or later, `ext-sodium`, `doctrine/collections` 3.1,
+`omnisense/omnibase` 7.2 or later (7.x), `omnibridge/symfony` 3.2 or later, `omnipack/admin`,
 `omnisense/omnibank` 1.x, and `symfony/config`, `console`, `dependency-injection`,
-`doctrine-bridge`, `http-kernel`, `security-bundle` and `validator` 6, 7 or 8.
+`http-kernel`, `security-bundle` and `validator` 6, 7 or 8. No Doctrine package (since 3.0): the persistence
+is the site's choice, `omnibridge/doctrine` (the site then requires `doctrine/orm` and `doctrine/doctrine-bundle`
+itself) or `omnibridge/eloquent`.
 
 What it suggests:
 
@@ -109,9 +111,20 @@ The bundle ships no migration; its tables are `ledger_*` (`ledger_book`, `ledger
 `ledger_accounting_export` and `ledger_accounting_export_item` ([Exporting to the accountant's
 software](usage-accounting-export.md)):
 
+The entities are found by themselves on either persistence (omnibill's through `base.entity_folders`). With
+Doctrine, a migration:
+
 ```bash
 bin/console make:migration
 bin/console doctrine:migrations:migrate
+```
+
+With omnibridge/eloquent, the tables made from the entities' description on an empty database, then brought to it
+after an upgrade:
+
+```bash
+bin/console omnibridge:schema:create
+bin/console omnibridge:schema:update --force
 ```
 
 ## A first book

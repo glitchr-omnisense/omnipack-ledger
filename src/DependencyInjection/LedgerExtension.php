@@ -13,19 +13,16 @@ class LedgerExtension extends AbstractBaseExtension implements PrependExtensionI
 {
     /**
      * The suppliers' invoices and the exports to the accountant's software
-     * (src/Omnibill/Entity) are mapped only with omnisense/omnibill: a site
-     * without it has none of their tables, and needs none.
+     * (src/Omnibill/Entity) are entities only with omnisense/omnibill
+     * (base.entity_folders, on either persistence): a site without it has
+     * none of their tables, and needs none.
      */
     public function prepend(ContainerBuilder $container): void
     {
         if (class_exists('Omnibill\\Registry')) {
-            $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['LedgerOmnibill' => [
-                'is_bundle' => false,
-                'type' => 'attribute',
-                'dir' => \dirname(__DIR__).'/Omnibill/Entity',
-                'prefix' => 'Base\\Ledger\\Omnibill\\Entity',
-                'alias' => 'LedgerOmnibill',
-            ]]]]);
+            $container->prependExtensionConfig('base', ['entity_folders' => ['include' => [
+                \dirname(__DIR__).'/Omnibill/Entity' => 'Base\\Ledger\\Omnibill\\Entity',
+            ]]]);
         }
     }
 
