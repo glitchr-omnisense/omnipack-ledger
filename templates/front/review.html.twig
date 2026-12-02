@@ -123,6 +123,11 @@
                     </select>
                 </label>
                 {%- endif -%}
+                {%- for axis, choices in dimension_choices|default({}) -%}
+                <label>{{ include('@Ledger/admin/_axis.html.twig', {axis: axis}) }}
+                    <select name="dimensions[{{ axis }}]" data-picker-dimension="{{ axis }}">{{ include('@Ledger/front/_dimension_options.html.twig', {choices: choices}) }}</select>
+                </label>
+                {%- endfor -%}
             </div>
             <p class="ledger-picker-hint">{{ 'review.picker.hint'|trans({}, 'ledger') }}</p>
         </form>
@@ -144,6 +149,9 @@
                     </select>
                     <input type="text" inputmode="decimal" data-part-amount aria-label="{{ 'review.split.amount'|trans({}, 'ledger') }}" placeholder="0,00">
                     <input type="text" data-part-label aria-label="{{ 'review.split.label'|trans({}, 'ledger') }}" placeholder="{{ 'review.split.label'|trans({}, 'ledger') }}">
+                    {%- for axis, choices in dimension_choices|default({}) %}
+                    <select data-part-dimension="{{ axis }}" aria-label="{{ include('@Ledger/admin/_axis.html.twig', {axis: axis}) }}" title="{{ include('@Ledger/admin/_axis.html.twig', {axis: axis}) }}">{{ include('@Ledger/front/_dimension_options.html.twig', {choices: choices}) }}</select>
+                    {%- endfor %}
                     <button type="button" class="ledger-split-remove" data-part-remove aria-label="{{ 'review.split.remove'|trans({}, 'ledger') }}">×</button>
                 </div>
             </template>
@@ -154,6 +162,11 @@
             </div>
         </form>
     </dialog>
+
+    {#- An axis's select, put in place of a reconciled row's dimension when someone changes it. -#}
+    {%- for axis, choices in dimension_choices|default({}) %}
+    <template data-dimension-template="{{ axis }}"><select class="ledger-dimension-select" data-row-dimension="{{ axis }}" aria-label="{{ include('@Ledger/admin/_axis.html.twig', {axis: axis}) }}">{{ include('@Ledger/front/_dimension_options.html.twig', {choices: choices}) }}</select></template>
+    {%- endfor %}
 
     <input type="file" accept="image/*,application/pdf" data-receipt-input hidden>
     {% endif %}

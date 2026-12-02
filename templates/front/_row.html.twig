@@ -18,7 +18,7 @@
      data-url-ignore="{{ path('ledger_front_review_ignore', {id: line.id}) }}"
      data-url-undo="{{ path('ledger_front_review_undo', {id: line.id}) }}"
      data-url-missing="{{ path('ledger_front_review_missing', {id: line.id}) }}"
-     data-url-receipt="{{ path('ledger_front_review_receipt', {id: line.id}) }}">
+     data-url-receipt="{{ path('ledger_front_review_receipt', {id: line.id}) }}"{% if row.dimensions|default({}) is not empty %} data-url-dimension="{{ path('ledger_front_review_dimension', {id: line.id}) }}"{% endif %}>
     <span class="ledger-row-date"><time datetime="{{ line.bookedOn|date('Y-m-d') }}">{{ line.bookedOn|date('d/m') }}</time><span class="ledger-row-year">{{ line.bookedOn|date('Y') }}</span></span>
     <span class="ledger-row-label" title="{{ line.label }}{{ line.counterpartyName ? ' · ' ~ line.counterpartyName }}{{ line.reference ? ' · ' ~ line.reference }}">
         <strong>{{ row.label ?: 'review.no_label'|trans({}, 'ledger') }}</strong>
@@ -62,6 +62,14 @@
                 {%- endfor -%}
                 {%- if others|length > 3 %} +{{ others|length - 3 }}{% endif -%}
                 <small>{{ line.entry.number }}</small>
+                {%- for axis, dimension in row.dimensions|default({}) -%}
+                    {%- set name = include('@Ledger/admin/_axis.html.twig', {axis: axis}) -%}
+                    {%- if can_manage and dimension.changeable -%}
+                    <button type="button" class="ledger-dimension{{ dimension.label ? '' : ' is-empty' }}" data-action="dimension" data-axis="{{ axis }}" data-value="{{ dimension.value }}" title="{{ name }}">{{ dimension.label ?: '+ ' ~ name }}</button>
+                    {%- elseif dimension.label -%}
+                    <span class="ledger-dimension" title="{{ name }}">{{ dimension.label }}</span>
+                    {%- endif -%}
+                {%- endfor -%}
             </span>
         {%- else -%}
             <span class="ledger-placed is-ignored">{{ 'status.ignored'|trans({}, 'ledger') }}</span>

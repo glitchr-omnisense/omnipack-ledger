@@ -118,6 +118,12 @@
 .ledger-placed { color: var(--ledger-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ledger-placed i { font-style: normal; color: var(--ledger-in); margin-right: .25rem; }
 .ledger-placed small { margin-left: .4rem; opacity: .7; }
+/* An analytic axis's value on a reconciled line (a building), a button to change it when it may. */
+.ledger-dimension { font: inherit; font-size: .85em; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--ledger-line); background: var(--ledger-mist); color: var(--ledger-ink); }
+button.ledger-dimension { cursor: pointer; }
+button.ledger-dimension:hover { border-color: var(--ledger-soft); }
+.ledger-dimension.is-empty { background: none; border-style: dashed; color: var(--ledger-soft); }
+.ledger-dimension-select { font: inherit; font-size: .85em; margin-left: .4rem; max-width: 14rem; }
 
 /* Receipts. */
 .ledger-receipt { display: block; width: 1.75rem; height: 1.75rem; border-radius: .3rem; overflow: hidden; border: 1px solid var(--ledger-line); }
@@ -165,6 +171,7 @@
 .ledger-split-part { display: grid; grid-template-columns: minmax(0, 2fr) 7rem minmax(0, 1fr) 2rem; gap: .45rem; }
 .ledger-split-part select, .ledger-split-part input { font: inherit; min-width: 0; padding: .35rem .5rem; border: 1px solid var(--ledger-line); border-radius: var(--ledger-radius); background: var(--ledger-paper); color: inherit; }
 .ledger-split-part [data-part-amount] { text-align: right; font-variant-numeric: tabular-nums; }
+.ledger-split-part [data-part-dimension] { grid-column: 1 / -2; }
 .ledger-split-remove { font: inherit; border: none; background: none; color: var(--ledger-soft); cursor: pointer; font-size: 1.2rem; }
 .ledger-split-total { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .75rem 0; }
 .ledger-split-total .is-off { color: var(--ledger-warn); font-weight: 600; }

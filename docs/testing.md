@@ -64,7 +64,8 @@ docker run --rm --network none \
 | `EventListener/ValidatedEntryGuardTest` | what the guard refuses and the lettering it lets through |
 | `Reconciliation/MatcherTest` | a reference in the label, a reference with another amount, the counterparty's IBAN, the oldest of equal items, a party's name, one transfer for several items, all of a party's items, a supplier, ambiguous amounts and IBANs, a rule, a Stripe payout through its rule |
 | `Reconciliation/ReconcilerTest` | a payment posted and lettered with its notice, a supplier payment, a loan instalment split, a Stripe payout, a partial payment, nothing to post against, automatic reconciliation, undo (and in the locked period), ignored lines, splits adding up |
-| `Reconciliation/DeskTest` | the front office's actions through `Desk`: a suggestion accepted pays its notice (`BankLineReconciled` with it), a category (and with a tax code), an account outside the categories refused, a split over open items, an associate and a category (and one not adding up), ignore and undo, a rule from a line filing the other matching lines then undone, the sure ones applied and undone, another book's party refused |
+| `Reconciliation/DeskTest` | the front office's actions through `Desk`: a suggestion accepted pays its notice (`BankLineReconciled` with it), a category (and with a tax code), an account outside the categories refused, a split over open items, an associate and a category (and one not adding up), ignore and undo, a rule from a line filing the other matching lines then undone, the sure ones applied and undone, another book's party refused; a dimension chosen with a category (and its VAT line, not the bank's, its reversal too), per part of a split, kept by a rule and posted on the lines it files; an axis given to a reconciled line without undoing it, never changed |
+| `Dimension/DimensionChoicesTest` | no labeler offering choices offers nothing; a book's choices (grouped), what is kept of a form |
 | `Bank/LabelTest`, `Bank/ReceiptsTest` | bank labels as a person reads them; a receipt filed under the line's month and read back, a second beside it, kept when taken off the line, only a photo or a PDF, « manquant » |
 | `Bank/ConnectionsTest` | the sealed state, other secrets, the webhook's connection, no Omnibank |
 | `Bank/WebhooksTest` | a gateway that can registers its webhook once, its secret sealed, kept, replaced; the others left alone; nothing on a local host or over a configured secret; the webhook checked with the secret registered |
@@ -79,7 +80,7 @@ docker run --rm --network none \
 | `Security/LedgerVoterTest` | the admin role views and manages everything; an application grants a book through `BookAccessInterface` |
 | `DependencyInjection/LedgerExtensionTest` | the defaults and the services; configured values |
 | `Entity/MappingTest` | the mapping is valid; the tables and their unique keys |
-| `Templates/TemplatesTest` | the reconciliation page, the reports, the VAT return, the statement per axis and its filter, the upload and connect pages, the widgets render |
+| `Templates/TemplatesTest` | the reconciliation page, the bank review and its rules with and without dimension choices, the reports, the VAT return, the statement per axis and its filter, the upload and connect pages, the widgets render |
 | `Controller/CrudRequiredFieldsTest`, `Controller/Admin/CrudFormsTest`, `Controller/Admin/NewFormsSubmitTest` | the CRUDs' required fields; enums chosen through `EnumType` and related records picked in a list, not embedded; each "new" form writes every field it shows, a fiscal year ending before it starts is a form error, book and code fixed once created |
 
 ## In an application's tests

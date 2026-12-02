@@ -85,6 +85,39 @@ class TemplatesTest extends InMemoryLedger
         self::assertStringContainsString('Rapprochée', $html);
     }
 
+    public function testTheBankReviewOffersADimensionOnlyWhenALabelerOffersChoices(): void
+    {
+        $pending = $this->bankLine(-12000, 'ENTRETIEN CHAUDIERE');
+        $done = $this->bankLine(-1250, 'FRAIS TENUE');
+        $entry = $this->reconciler()->apply($done, \Base\Ledger\Reconciliation\Suggestion::ofParts('Catégorie', new \Base\Ledger\Reconciliation\Part(1250, '627', [], null, null, null, ['building' => '4'])));
+        $context = [
+            'book' => $this->book, 'books' => [$this->book], 'filter' => ['book' => 1, 'state' => 'all', 'account' => null, 'month' => null, 'q' => null], 'bank_accounts' => [$this->bankAccount()],
+            'months' => [], 'counts' => ['todo' => 1, 'reconciled' => 1, 'ignored' => 0, 'missing' => 0, 'all' => 2], 'progress' => ['done' => 1, 'total' => 2], 'more' => null,
+            'categories' => ['frequent' => [], 'groups' => ['charges' => [['number' => '6063', 'vat' => 'deductible', 'key' => null, 'label' => 'Petit équipement']]], 'taxes' => ['deductible' => [], 'collected' => []]],
+            'parties' => [], 'can_manage' => true, 'threshold' => 0.9, 'token' => 'ledger_review', 'in_drive' => false, 'app' => ['request' => ['locale' => 'fr']],
+        ];
+        $rows = fn (array $dimensions) => [['line' => $pending, 'label' => 'Entretien', 'suggestions' => [], 'dimensions' => []], ['line' => $done, 'label' => 'Frais', 'suggestions' => [], 'dimensions' => $dimensions]];
+
+        $plain = $this->twig->load('@Ledger/front/review.html.twig')->renderBlock('ledger_content', $context + ['rows' => $rows([]), 'dimension_choices' => []]);
+        self::assertStringNotContainsString('dimension', $plain, 'nothing offered: the screen as it was');
+
+        $choices = ['building' => ['Strasbourg' => ['4' => '12 rue des Lilas'], '9' => 'Hangar']];
+        $html = $this->twig->load('@Ledger/front/review.html.twig')->renderBlock('ledger_content', $context + ['rows' => $rows(['building' => ['value' => '4', 'label' => '12 rue des Lilas', 'changeable' => true]]), 'dimension_choices' => $choices]);
+        self::assertStringContainsString('<select name="dimensions[building]" data-picker-dimension="building"><option value="">—</option><optgroup label="Strasbourg"><option value="4">12 rue des Lilas</option></optgroup><option value="9">Hangar</option></select>', $html, 'the picker');
+        self::assertStringContainsString('data-part-dimension="building"', $html, 'each part of the split');
+        self::assertStringContainsString('data-dimension-template="building"', $html);
+        self::assertStringContainsString('data-action="dimension" data-axis="building" data-value="4"', $html, 'the reconciled row says it and may change it');
+        self::assertStringContainsString('>12 rue des Lilas</button>', $html);
+        self::assertStringContainsString('data-url-dimension="/ledger_front_review_dimension?id='.$done->getId().'"', $html);
+        self::assertSame(['building' => '4'], $entry->getLines()->last()->getDimensions());
+
+        $rule = $this->persisted(new ReconciliationRule($this->book, 'Syndic', 'SYNDIC', $this->accounts['627'], RuleSign::OUT));
+        $rule->setDimensions(['building' => 9]);
+        $rules = ['book' => $this->book, 'books' => [$this->book], 'rules' => [$rule], 'categories' => $context['categories'], 'parties' => [], 'can_manage' => true, 'token' => 'ledger_review'];
+        self::assertStringNotContainsString('dimensions[', $this->twig->load('@Ledger/front/rules.html.twig')->renderBlock('ledger_content', $rules + ['dimension_choices' => []]));
+        self::assertStringContainsString('<option value="9" selected>Hangar</option>', $this->twig->load('@Ledger/front/rules.html.twig')->renderBlock('ledger_content', $rules + ['dimension_choices' => $choices]));
+    }
+
     public function testTheReports(): void
     {
         $dupont = $this->party('Jean Dupont', reference: 'U3');

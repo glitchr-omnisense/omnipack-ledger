@@ -213,6 +213,84 @@ class DeskTest extends InMemoryLedger
         $this->desk()->manual($line, [], null, 999);
     }
 
+    public function testADimensionChosenWithACategoryGoesOnTheLinesItPostsNotOnTheBank(): void
+    {
+        $this->frenchTaxes();
+        $line = $this->bankLine(-12000, 'PRLV ORANGE FACTURE');
+        $desk = $this->desk();
+
+        $entry = $desk->categorize($line, '626', null, 'A20', ['building' => '4']);
+
+        self::assertSame([['5121', []], ['626', ['building' => '4']], ['44566', ['building' => '4']]], self::dimensions($entry), 'the charge and its VAT, not the bank');
+
+        $desk->undo($line);
+        $reversal = $this->told(BankLineUnreconciled::class)[0]->reversal;
+        self::assertSame([['5121', []], ['626', ['building' => '4']], ['44566', ['building' => '4']]], self::dimensions($reversal), 'the reversal cancels it on the same building');
+    }
+
+    public function testEachPartOfASplitCarriesItsOwnDimension(): void
+    {
+        $plumber = $this->party('Plomberie Durand', PartyKind::SUPPLIER, 'PK');
+        $invoice = $this->invoice($plumber, 40000, 'FA-118');
+        $line = $this->bankLine(-61210, 'DEBIT MENSUEL CARTE');
+
+        $entry = $this->desk()->split($line, [
+            ['amount' => 40000, 'items' => [$invoice->getId()], 'dimensions' => ['building' => '4']],
+            ['amount' => 15000, 'account' => '6063', 'dimensions' => ['building' => '7']],
+            ['amount' => 6210, 'account' => '6257', 'dimensions' => ['building' => '']],
+        ]);
+
+        self::assertSame([['5121', []], ['401PK', ['building' => '4']], ['6063', ['building' => '7']], ['6257', []]], self::dimensions($entry), '« — » leaves the part without one');
+        self::assertNotNull($invoice->getLetter(), 'the invoice still settled');
+    }
+
+    public function testARuleKeepsItsDimensionAndPostsItOnTheLinesItFiles(): void
+    {
+        $desk = $this->desk();
+        $first = $this->bankLine(-4500, 'PRLV SEPA SYNDIC DU 12 RUE', date: '2026-10-31');
+        $second = $this->bankLine(-4500, 'PRLV SEPA SYNDIC DU 12 RUE', date: '2026-09-30');
+        $desk->categorize($first, '6257', null, null, ['building' => '4']);
+
+        ['rule' => $rule, 'applied' => $applied] = $desk->ruleFrom($first, '6257', null, null, null, null, ['building' => '4']);
+
+        self::assertSame(['building' => '4'], $rule->getDimensions());
+        self::assertSame([$second], $applied);
+        self::assertSame([['5121', []], ['6257', ['building' => '4']]], self::dimensions($second->getEntry()));
+
+        $plain = $desk->ruleFrom($this->bankLine(-1250, 'FRAIS TENUE DE COMPTE'), '627')['rule'];
+        self::assertSame([], $plain->getDimensions(), 'no dimension chosen: none stored');
+    }
+
+    public function testAReconciledLineTakesADimensionWithoutBeingUndoneNeverAnother(): void
+    {
+        $this->frenchTaxes();
+        $desk = $this->desk();
+        $line = $this->bankLine(-12000, 'ENTRETIEN CHAUDIERE');
+        $entry = $desk->categorize($line, '6063', null, 'A20');
+        self::assertTrue($entry->isValidated(), 'the Reconciler posts validated entries');
+
+        self::assertSame(2, $desk->addDimension($line, 'building', '4'), 'the charge and its VAT');
+        self::assertSame([['5121', []], ['6063', ['building' => '4']], ['44566', ['building' => '4']]], self::dimensions($entry));
+        self::assertSame(0, $desk->addDimension($line, 'building', '4'), 'already so');
+        self::assertSame(BankLineStatus::RECONCILED, $line->getStatus());
+        self::assertSame($entry, $line->getEntry(), 'the same entry, not reversed');
+        self::assertSame([], $this->told(BankLineUnreconciled::class));
+
+        try {
+            $desk->addDimension($line, 'building', '7');
+            self::fail('a validated entry\'s building changed');
+        } catch (ReconciliationException $e) {
+            self::assertStringContainsString('undo the line', $e->getMessage());
+        }
+        self::assertSame([['5121', []], ['6063', ['building' => '4']], ['44566', ['building' => '4']]], self::dimensions($entry), 'untouched');
+    }
+
+    public function testALineNotReconciledHasNoDimensionToChange(): void
+    {
+        $this->expectException(ReconciliationException::class);
+        $this->desk()->addDimension($this->bankLine(-1000, 'X'), 'building', '4');
+    }
+
     private function desk(): Desk
     {
         $dispatcher = new EventDispatcher();
@@ -276,5 +354,11 @@ class DeskTest extends InMemoryLedger
     private static function lines(\Base\Ledger\Entity\Entry $entry): array
     {
         return array_map(fn ($l) => [$l->getAccount()->getNumber(), $l->getDebit(), $l->getCredit()], $entry->getLines()->toArray());
+    }
+
+    /** @return list<array{0: string, 1: array<string, string>}> */
+    private static function dimensions(\Base\Ledger\Entity\Entry $entry): array
+    {
+        return array_map(fn ($l) => [$l->getAccount()->getNumber(), $l->getDimensions()], $entry->getLines()->toArray());
     }
 }

@@ -48,6 +48,11 @@
         {%- elseif not simple -%}
         <p class="ledger-rule-split">{{ 'review.rules.split'|trans({count: split|length}, 'ledger') }}</p>
         {%- endif -%}
+        {%- for axis, choices in dimension_choices|default({}) %}
+        <label>{{ include('@Ledger/admin/_axis.html.twig', {axis: axis}) }}
+            <select name="dimensions[{{ axis }}]" {{ not can_manage ? 'disabled' }}>{{ include('@Ledger/front/_dimension_options.html.twig', {choices: choices, selected: rule.dimensions[axis] ?? null}) }}</select>
+        </label>
+        {%- endfor %}
         <label class="ledger-rule-priority">{{ 'review.rules.priority'|trans({}, 'ledger') }}
             <input type="number" name="priority" value="{{ rule.priority }}" step="1" {{ not can_manage ? 'disabled' }}>
         </label>

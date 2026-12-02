@@ -73,10 +73,11 @@ answered in JSON: `ok`, `id`, `row` (the row's HTML), `message`, `undo` (`{url, 
 | Action | `Desk` | What it posts |
 |---|---|---|
 | accept a suggestion (`suggestion` = its index), or open items / a rule / a party picked | `accept()`, `manual()` | as the back office does |
-| a category (`account`, `party`, `tax`) | `categorize()` | the whole line on that account; with a tax code, its base and its VAT |
-| a split (`parts[i][amount|account|items|party|tax|label]`) | `split()` | each part on its account or against its open items (lettered when it is exactly their total) - the parts add up to the line |
+| a category (`account`, `party`, `tax`, `dimensions[axis]`) | `categorize()` | the whole line on that account; with a tax code, its base and its VAT; the dimensions on those lines |
+| a split (`parts[i][amount|account|items|party|tax|label]`, `parts[i][dimensions][axis]`) | `split()` | each part on its account or against its open items (lettered when it is exactly their total), with its dimensions - the parts add up to the line |
+| an axis given to a reconciled line (`axis`, `value`) | `addDimension()` | the value on the entry's lines but the bank's, the line not undone; a value it has stays |
 | ignore, undo | `ignore()`, `undo()` | the Reconciler's |
-| « Toujours classer “X” ainsi » | `ruleFrom()`, then `undoRule()` | a `ReconciliationRule` (the cleaned label's words, the line's direction, the account, the party, a tax code as a one-part split), applied at once to the book's other lines to handle that it matches |
+| « Toujours classer “X” ainsi » (`dimensions[axis]` too) | `ruleFrom()`, then `undoRule()` | a `ReconciliationRule` (the cleaned label's words, the line's direction, the account, the party, a tax code as a one-part split, the dimensions), applied at once to the book's other lines to handle that it matches |
 | « Rapprocher ce qui est sûr » | `autoReconcile()`, `undoLines()` | the Reconciler's `autoReconcile()` for the accounts shown, the lines it placed listed to be undone |
 | « Synchroniser » | `sync()`, `undoSync()` | what `ledger:bank:sync` does for the accounts shown (statement-file accounts left out); undone, the lines it added that nobody placed are taken out and each account's last sync put back |
 | a receipt, « manquant » | `Bank\Receipts` | below |
@@ -94,6 +95,14 @@ to most over the last year, then `Categories::FREQUENT` (6257, 6251, 6063, 627, 
 The rules have their page, `/comptabilite/regles` (`ledger_front_rules`): each rule's name,
 words, direction, category, party, tax code, priority and whether it is active, changed or
 deleted in place. A rule split over several parts is changed in the back office.
+
+Analytic axes are offered only when a labeler offers choices for the book
+(`DimensionChoicesInterface`, see [Analytic axes](usage-dimensions.md#choices-in-the-bank-review)):
+then the picker, each part of the split and each rule get a select per axis (« — » by default,
+the picker's set back to « — » for each line), a reconciled row shows the value its lines carry
+and, when they have none, a « + <axis> » button to give it one. A value that is not one of the
+book's choices is ignored. The category's answer offers the rule with its `dimensions` (only when
+some were chosen). With no choices offered, the pages and the JSON answers are as before.
 
 ## Receipts
 

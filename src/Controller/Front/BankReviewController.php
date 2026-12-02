@@ -3,11 +3,13 @@
 namespace Base\Ledger\Controller\Front;
 
 use Base\Ledger\Bank\Receipts;
+use Base\Ledger\Dimension\Dimensions;
 use Base\Ledger\Entity\BankAccount;
 use Base\Ledger\Entity\BankLine;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\Party;
 use Base\Ledger\Entity\ReconciliationRule;
+use Base\Ledger\Enum\BankLineStatus;
 use Base\Ledger\Enum\RuleSign;
 use Base\Ledger\Exception\LedgerException;
 use Base\Ledger\Reconciliation\Categories;
@@ -41,6 +43,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * it. Everything goes through Reconciliation\Desk, as the back office's
  * reconciliation page does; that page stays for monitoring.
  *
+ * When a labeler offers choices for the book (DimensionChoicesInterface:
+ * omnipack/estate's buildings), the category picker, each part of a split
+ * and the rules offer a select per axis (« — » by default), the rows say the
+ * value chosen and a reconciled line without one can be given it; with none, the
+ * screen and its answers are as they were.
+ *
  * Its pages are in French (« /comptabilite »), as the spaces of
  * omnibase/estate are; its XHR addresses in English.
  */
@@ -65,6 +73,7 @@ class BankReviewController extends AbstractController
         private readonly PartyRepository $parties,
         private readonly ReconciliationRuleRepository $rules,
         private readonly TranslatorInterface $translator,
+        private readonly Dimensions $dimensions = new Dimensions(),
     ) {
     }
 
@@ -92,6 +101,7 @@ class BankReviewController extends AbstractController
             'threshold' => $this->desk->threshold(),
             'token' => self::TOKEN,
             'in_drive' => $this->receipts->inDrive(),
+            'dimension_choices' => $this->dimensions->choices($book),
         ]);
     }
 
@@ -151,12 +161,14 @@ class BankReviewController extends AbstractController
         // « number »: the category's account number (« account » is the list's bank account filter).
         $account = (string) $request->request->get('number');
         $tax = (string) $request->request->get('tax') ?: null;
+        $dimensions = $this->dimensions->chosen($line->getBook(), $request->request->all('dimensions'));
 
-        $response = $this->act($line, fn () => $this->desk->categorize($line, $account, $party, $tax), 'review.flash.categorized');
+        $response = $this->act($line, fn () => $this->desk->categorize($line, $account, $party, $tax, $dimensions), 'review.flash.categorized');
         $data = json_decode((string) $response->getContent(), true);
         if (!empty($data['ok'])) {
             // Offered at once: « Toujours classer “Monoprix” ainsi ».
-            $data['rule'] = ['label' => $this->desk->label($line), 'account' => $account, 'party' => $party?->getId(), 'tax' => $tax, 'url' => $this->generateUrl('ledger_front_review_rule', ['id' => $line->getId()])];
+            $data['rule'] = ['label' => $this->desk->label($line), 'account' => $account, 'party' => $party?->getId(), 'tax' => $tax, 'url' => $this->generateUrl('ledger_front_review_rule', ['id' => $line->getId()])]
+                + ([] === $dimensions ? [] : ['dimensions' => $dimensions]);
             $response->setData($data);
         }
 
@@ -180,10 +192,29 @@ class BankReviewController extends AbstractController
                 'party' => $part['party'] ?? null,
                 'tax' => $part['tax'] ?? null,
                 'label' => $part['label'] ?? null,
+                'dimensions' => $this->dimensions->chosen($line->getBook(), \is_array($part['dimensions'] ?? null) ? $part['dimensions'] : []),
             ];
         }
 
         return $this->act($line, fn () => $this->desk->split($line, $parts), 'review.flash.split');
+    }
+
+    /**
+     * An axis offered (« axis ») added to a reconciled line that has not got
+     * it, without undoing the line: « value » one of the choices. Its entry is
+     * validated: a value it has stays (undo the line to change it).
+     */
+    #[Route('/lines/{id}/dimension', name: 'ledger_front_review_dimension', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function dimension(Request $request, int $id): JsonResponse
+    {
+        $line = $this->line($id, LedgerVoter::MANAGE, $request);
+        $axis = (string) $request->request->get('axis');
+        $chosen = $this->dimensions->chosen($line->getBook(), [$axis => $request->request->get('value')]);
+        if (!isset($chosen[$axis])) {
+            return $this->failed($line, $this->translator->trans('review.flash.error', [], 'ledger'));
+        }
+
+        return $this->act($line, fn () => $this->desk->addDimension($line, $axis, $chosen[$axis]), 'review.flash.dimension', false);
     }
 
     #[Route('/lines/{id}/ignore', name: 'ledger_front_review_ignore', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -268,7 +299,7 @@ class BankReviewController extends AbstractController
         $line = $this->line($id, LedgerVoter::MANAGE, $request);
         $book = $line->getBook();
         try {
-            ['rule' => $rule, 'applied' => $applied] = $this->desk->ruleFrom($line, (string) $request->request->get('number'), $this->party($request, $book), (string) $request->request->get('tax') ?: null, (string) $request->request->get('pattern') ?: null);
+            ['rule' => $rule, 'applied' => $applied] = $this->desk->ruleFrom($line, (string) $request->request->get('number'), $this->party($request, $book), (string) $request->request->get('tax') ?: null, (string) $request->request->get('pattern') ?: null, null, $this->dimensions->chosen($book, $request->request->all('dimensions')));
         } catch (LedgerException $e) {
             return $this->failed($line, $e->getMessage());
         }
@@ -376,6 +407,7 @@ class BankReviewController extends AbstractController
             'parties' => $this->parties->findBy(['book' => $book], ['name' => 'ASC']),
             'can_manage' => $this->isGranted(LedgerVoter::MANAGE, $book),
             'token' => self::TOKEN,
+            'dimension_choices' => $this->dimensions->choices($book),
         ]);
     }
 
@@ -410,6 +442,11 @@ class BankReviewController extends AbstractController
         if (null === $split || (1 === \count($split) && !empty($split[0]['rest']))) {
             // A rule of one account: its tax code, if any, is its only part's.
             $rule->setSplit('' === $tax ? null : [['account' => $rule->getAccount()->getNumber(), 'rest' => true, 'tax' => strtoupper($tax)]]);
+        }
+        $offered = $this->dimensions->choices($book);
+        if ([] !== $offered) {
+            // The axes offered as the form says, the others as they were.
+            $rule->setDimensions(array_diff_key($rule->getDimensions(), $offered) + $this->dimensions->chosen($book, $request->request->all('dimensions')));
         }
         $this->unitOfWork->flush();
         $this->addFlash('success', $this->translator->trans('review.rules.saved', ['name' => $rule->getName()], 'ledger'));
@@ -479,11 +516,43 @@ class BankReviewController extends AbstractController
     /**
      * @param list<BankLine> $lines
      *
-     * @return list<array{line: BankLine, label: string, suggestions: list<Suggestion>}>
+     * @return list<array{line: BankLine, label: string, suggestions: list<Suggestion>, dimensions: array<string, array{value: ?string, label: string, changeable: bool}>}>
      */
     private function rows(array $lines): array
     {
-        return array_map(fn (BankLine $line) => ['line' => $line, 'label' => $this->desk->label($line), 'suggestions' => $this->desk->suggestions($line, 4)], $lines);
+        return array_map(fn (BankLine $line) => ['line' => $line, 'label' => $this->desk->label($line), 'suggestions' => $this->desk->suggestions($line, 4), 'dimensions' => $this->rowDimensions($line)], $lines);
+    }
+
+    /**
+     * The axes offered in the line's book, as its entry carries them (every
+     * line but the bank account's): the value when they all have the same
+     * (null when they differ, '' when none has it), the labels, and whether
+     * it may still be given (none has it: a validated entry takes an axis it
+     * lacks, never changes one). Empty for a line not reconciled, or when
+     * nothing is offered.
+     *
+     * @return array<string, array{value: ?string, label: string, changeable: bool}>
+     */
+    private function rowDimensions(BankLine $line): array
+    {
+        $entry = $line->getEntry();
+        if (BankLineStatus::RECONCILED !== $line->getStatus() || null === $entry) {
+            return [];
+        }
+        $bank = $line->getBankAccount()->getAccount();
+        $lines = array_filter($entry->getLines()->toArray(), fn ($mine) => $mine->getAccount() !== $bank);
+        $described = [];
+        foreach (array_keys($this->dimensions->choices($line->getBook())) as $axis) {
+            $values = array_values(array_unique(array_map(fn ($mine) => (string) $mine->getDimension($axis), $lines)));
+            $set = array_values(array_filter($values, fn (string $value) => '' !== $value));
+            $described[$axis] = [
+                'value' => 1 === \count($values) ? $values[0] : null,
+                'label' => implode(', ', $this->dimensions->labels($axis, $set)),
+                'changeable' => [] === $set,
+            ];
+        }
+
+        return $described;
     }
 
     /** @param list<BankLine> $lines @return array<int, string> id => row */
@@ -504,6 +573,7 @@ class BankReviewController extends AbstractController
             'book' => $book,
             'can_manage' => $this->isGranted(LedgerVoter::MANAGE, $book),
             'threshold' => $this->desk->threshold(),
+            'dimension_choices' => $this->dimensions->choices($book),
         ]);
     }
 

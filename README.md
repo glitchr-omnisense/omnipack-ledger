@@ -143,6 +143,8 @@ The transfer carrying "AVIS-2026-10-U3", or coming from Jean Dupont's IBAN, is t
 
 A **rule** may split the amount: `[{"account": "164", "amount": 85000}, {"account": "6611", "rest": true}]` splits a loan instalment between capital and interest.
 
+**Analytic axes in the bank review.** A labeler that implements `Dimension\DimensionChoicesInterface` (`choices(Book): array`, axis => [value => label]) makes the front office's bank screen offer a select per axis - in the category picker, each part of a split and each rule - and the values chosen go on the lines posted, not on the bank's. With none, the screen is unchanged ([Analytic axes](docs/usage-dimensions.md#choices-in-the-bank-review)).
+
 ## Public API
 
 | Class | Methods |

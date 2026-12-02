@@ -360,6 +360,7 @@ review:
   flash:
     accepted: "« {label} » rapprochée."
     categorized: "« {label} » classée."
+    dimension: "Répartition analytique modifiée."
     split: "« {label} » ventilée."
     ignored: "« {label} » ignorée."
     undone: "« {label} » remise à traiter."

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+An analytic dimension can be chosen in the bank review, generically: the ledger offers what the labelers offer.
+
+- `Base\Ledger\Dimension\DimensionChoicesInterface` (extends `DimensionLabelerInterface`, tagged the same way):
+  `choices(Book $book): array` - axis => [value => label], or axis => [group => [value => label]].
+  `Dimensions::choices(Book)` merges them, `Dimensions::chosen(Book, array $input)` keeps of a form only the axes and
+  values offered.
+- `Reconciliation\Part` takes `dimensions` (axis => value): the Reconciler posts them on the part's lines (its VAT line
+  too), never on the bank account's. `Desk::categorize(..., array $dimensions = [])`, `Desk::split()`'s parts take
+  `dimensions`, `Desk::ruleFrom(..., array $dimensions = [])`. Undo reverses them with the entry.
+- `ReconciliationRule::getDimensions()`/`setDimensions()`: a nullable JSON column `dimensions` on
+  `ledger_reconciliation_rule` (a migration in the site), posted on every line the rule files but the bank's.
+- `Desk::addDimension(BankLine, string $axis, string $value): int`: an axis given to a reconciled line without
+  undoing it (its entry is validated: a value it has is never changed).
+- The front office (`BankReviewController`, its templates and `review.js`): with choices offered, a select per axis
+  (« — » by default) in the category picker, in each part of the split and on the rules page; the reconciled rows show
+  the value and a « + <axis> » button when it has none (`POST /comptabilite/lines/{id}/dimension`,
+  `ledger_front_review_dimension`); the category's answer offers the rule with its `dimensions`. Without any labeler
+  offering choices, the pages and the JSON answers are unchanged.
+
 ## 3.0.0
 
 Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on

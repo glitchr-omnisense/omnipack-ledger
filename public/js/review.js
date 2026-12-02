@@ -7,7 +7,9 @@
  * a attaches a receipt, m marks it missing, r makes the rule the toast offers (« Toujours
  * classer “Monoprix” ainsi »), / goes to the search. Every action is an XHR
  * answering the row again, the counters and how to undo it (a toast says what was done).
- * A receipt dropped on a row is attached to it. Nothing takes the focus on its own: it moves
+ * A receipt dropped on a row is attached to it. When the book offers analytic axes (a
+ * building), the picker, each part of the split and the rule carry them, and a reconciled
+ * row without a value is given one through a select. Nothing takes the focus on its own: it moves
  * when someone moves it, and comes back to the row an action replaced.
  *
  * No dependency; every listener is on the document, so a page swapped in later
@@ -213,7 +215,11 @@
             return;
         }
         lastRule = null;
-        send(rule.url, [['number', rule.account], ['party', rule.party], ['tax', rule.tax]]).then(function (answer) { apply(answer); });
+        var fields = [['number', rule.account], ['party', rule.party], ['tax', rule.tax]];
+        Object.keys(rule.dimensions || {}).forEach(function (axis) {
+            fields.push(['dimensions[' + axis + ']', rule.dimensions[axis]]);
+        });
+        send(rule.url, fields).then(function (answer) { apply(answer); });
     }
 
     function runUndo(undo) {
@@ -325,6 +331,38 @@
         }
     }
 
+    /* ---- an analytic axis given to a reconciled line that has none ---- */
+
+    function openDimension(button) {
+        var r = root();
+        var template = r && r.querySelector('[data-dimension-template="' + button.dataset.axis + '"]');
+        if (!template) {
+            return;
+        }
+        var choice = template.content.firstElementChild.cloneNode(true);
+        choice.value = button.dataset.value || '';
+        choice._button = button;
+        button.replaceWith(choice);
+        choice.focus();
+    }
+
+    function closeDimension(choice) {
+        if (choice._button && document.body.contains(choice)) {
+            choice.replaceWith(choice._button);
+        }
+    }
+
+    function changeDimension(choice) {
+        var row = rowOf(choice);
+        var axis = choice.dataset.rowDimension;
+        var value = choice.value;
+        var unchanged = choice._button && (choice._button.dataset.value || '') === value;
+        closeDimension(choice);
+        if (row && value && !unchanged) {
+            act(row, 'dimension', [['axis', axis], ['value', value]]);
+        }
+    }
+
     function attach(row) {
         var input = root().querySelector('[data-receipt-input]');
         if (!row || !input) {
@@ -358,6 +396,8 @@
         pickerRow = row;
         select(row, false);
         row.after(box);
+        // An axis (a building) is chosen for each line: never carried over from the last one.
+        Array.prototype.slice.call(box.querySelectorAll('[data-picker-dimension]')).forEach(function (choice) { choice.value = ''; });
         box.hidden = false;
         var search = box.querySelector('[data-picker-search]');
         search.value = '';
@@ -458,6 +498,11 @@
             ['party', box.querySelector('[data-picker-party]').value],
             ['tax', vat && !vat.hidden ? vat.querySelector('select').value : ''],
         ];
+        Array.prototype.slice.call(box.querySelectorAll('[data-picker-dimension]')).forEach(function (choice) {
+            if (choice.value) {
+                fields.push(['dimensions[' + choice.dataset.pickerDimension + ']', choice.value]);
+            }
+        });
         closePicker(false);
         act(row, 'categorize', fields);
     }
@@ -567,6 +612,11 @@
             fields.push([key + '[amount]', (amount / 100).toFixed(2)]);
             fields.push(0 === target.indexOf('items:') ? [key + '[items]', target.slice(6)] : [key + '[account]', target.slice(8)]);
             fields.push([key + '[label]', part.querySelector('[data-part-label]').value]);
+            Array.prototype.slice.call(part.querySelectorAll('[data-part-dimension]')).forEach(function (choice) {
+                if (choice.value) {
+                    fields.push([key + '[dimensions][' + choice.dataset.partDimension + ']', choice.value]);
+                }
+            });
         });
         closeSplit();
         act(row, 'split', fields);
@@ -670,6 +720,8 @@
                 openPicker(row);
             } else if ('split' === action) {
                 openSplit(row);
+            } else if ('dimension' === action) {
+                openDimension(button);
             } else if ('attach' === action) {
                 attach(row);
             } else if ('missing' === action) {
@@ -699,6 +751,8 @@
         if (event.target.matches('[data-ledger-submit]')) {
             var form = event.target.form;
             form.requestSubmit ? form.requestSubmit() : form.submit();
+        } else if (event.target.matches('[data-row-dimension]')) {
+            changeDimension(event.target);
         } else if (event.target.matches('[data-receipt-input]')) {
             upload(attachTo, event.target.files[0]);
             attachTo = null;
@@ -772,6 +826,11 @@
             if ('Escape' === event.key && target.matches('[data-ledger-search]')) {
                 target.blur();
             }
+            if ('Escape' === event.key && target.matches('[data-row-dimension]')) {
+                var owner = rowOf(target);
+                closeDimension(target);
+                select(owner || current, true);
+            }
             return;
         }
         if (!r.contains(target) && target !== document.body && target !== document.documentElement) {
@@ -842,6 +901,14 @@
                 closePicker(true);
                 Array.prototype.slice.call(r.querySelectorAll('details[open]')).forEach(function (details) { details.open = false; });
                 break;
+        }
+    });
+
+    // A dimension's select left without a change: its button back.
+    document.addEventListener('focusout', function (event) {
+        var choice = event.target;
+        if (choice.matches && choice.matches('[data-row-dimension]')) {
+            setTimeout(function () { closeDimension(choice); }, 0);
         }
     });
 

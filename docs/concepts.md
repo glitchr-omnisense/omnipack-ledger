@@ -184,6 +184,7 @@ What to post a recurring bank line against when nothing open matches it
 | `party` | relation, nullable | |
 | `priority` | `integer` | the highest first |
 | `split` | `json`, nullable | the amount spread over several accounts ([Reconciliation](usage-reconciliation.md#rules-and-splits)) |
+| `dimensions` | `json`, nullable | analytic axes (axis => value) posted on every line the rule posts but the bank's ([Analytic axes](usage-dimensions.md#choices-in-the-bank-review)) |
 | `enabled` | `boolean` | `true` |
 
 `matches(string $label, ?string $iban, int $amount)`: enabled, the sign accepts the amount,

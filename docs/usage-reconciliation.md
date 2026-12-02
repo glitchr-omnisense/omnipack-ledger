@@ -119,12 +119,16 @@ Reconciler:
   `candidates($line)` (the open items on the line's side), `label($line)` (`Bank\Label`);
 - `manual($line, $itemIds, $ruleId, $partyId)`: what someone picked, as a suggestion - another
   book's record refused (`AccessDeniedException`);
-- `accept()`, `categorize($line, $account, $party, $tax)` (an account `Categories` offers),
-  `split($line, $parts)`, `ignore()`, `undo()`;
-- `ruleFrom($line, $account, $party, $tax)`: a rule from the line's cleaned label
-  (`Label::pattern()`: « MONOPRIX »), its direction, the account, the party, a tax code as a
-  one-part split - applied at once (`applyRule()`) to the book's other lines to handle that it
-  matches; `undoRule($rule, $lineIds)` puts them back and removes it;
+- `accept()`, `categorize($line, $account, $party, $tax, $dimensions = [])` (an account
+  `Categories` offers; the dimensions, axis => value, on the lines it posts, not the bank's),
+  `split($line, $parts)` (a part's `dimensions` on its lines), `ignore()`, `undo()`;
+- `addDimension($line, $axis, $value)`: an axis given to what a reconciled line was posted
+  against, without undoing it - the entry is validated, so a line takes an axis it has not got,
+  never another value (`ReconciliationException`: undo the line to change it);
+- `ruleFrom($line, $account, $party, $tax, $pattern, $name, $dimensions = [])`: a rule from the
+  line's cleaned label (`Label::pattern()`: « MONOPRIX »), its direction, the account, the party,
+  a tax code as a one-part split, the dimensions - applied at once (`applyRule()`) to the book's
+  other lines to handle that it matches; `undoRule($rule, $lineIds)` puts them back and removes it;
 - `autoReconcile($accounts)` returns the lines placed, `undoLines($book, $ids)` puts them back;
 - `sync($accounts)` returns the lines added and each account's last sync before,
   `undoSync($book, $added, $synced)` takes out those nobody placed and puts the last sync back.
@@ -146,6 +150,9 @@ instalment split between `164` (capital) and `6611` (interest), a Stripe payout 
 ```json
 [{"account": "164", "amount": 85000}, {"account": "6611", "rest": true}]
 ```
+
+A rule's `dimensions` (`{"building": "4"}`, `setDimensions()`) go on every line it posts but the
+bank account's.
 
 > [!NOTE]
 > In the back office, the split is typed as JSON. A text that is not a JSON array saves the

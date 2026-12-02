@@ -70,3 +70,46 @@ final class UnitLabeler implements DimensionLabelerInterface
 `Dimension\Dimensions::labels($axis, $values)` asks them; a value nobody names is its own
 label. An axis's own name is the translation `dimension.<axis>` of the `ledger` domain (unit,
 owner, ownership are there), else its key. omnipack/estate names `unit`.
+
+## Choices in the bank review
+
+A labeler may also say which values can be chosen in a book: it implements
+`Base\Ledger\Dimension\DimensionChoicesInterface` (which extends `DimensionLabelerInterface`,
+so it is tagged `ledger.dimension_labeler` by autoconfiguration like any labeler - nothing else
+to declare):
+
+```php
+use Base\Ledger\Dimension\DimensionChoicesInterface;
+use Base\Ledger\Entity\Book;
+
+final class BuildingLabeler implements DimensionChoicesInterface
+{
+    public function supports(string $axis): bool { return 'building' === $axis; }
+
+    public function labels(string $axis, array $values): array
+    {
+        // value => label, for the values it knows (the rows, the reports)
+    }
+
+    public function choices(Book $book): array
+    {
+        // axis => [value => label], or axis => [group label => [value => label]];
+        // an axis with no values is left out
+        return ['building' => ['4' => '12 rue des Lilas', '7' => '3 quai Sud']];
+    }
+}
+```
+
+`Dimensions::choices($book)` merges what the labelers offer (axis => choices);
+`Dimensions::chosen($book, $input)` keeps of a form's `axis => value` only the axes and values
+offered (an empty value, « — », left out). The front office's bank screen then offers, per axis,
+a select (« — » by default) in the category picker, in each part of a split and on each rule;
+the reconciled rows say the value chosen, and a reconciled line without one can be given it
+without undoing it (`Desk::addDimension()`: the entry is validated, so a value it has stays -
+undo the line to change it). The values go on the lines the category, the part or the rule posts,
+never on the bank account's line (see [The front office's bank screen](front-office.md)). With
+no labeler offering choices, the screen and its answers are unchanged.
+
+`Reconciliation\Part` takes `dimensions` (axis => value), and `ReconciliationRule` keeps them
+(`getDimensions()`, `setDimensions()`, a nullable JSON column `dimensions` - the site generates
+its migration).

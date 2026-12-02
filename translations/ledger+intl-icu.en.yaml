@@ -360,6 +360,7 @@ review:
   flash:
     accepted: "“{label}” reconciled."
     categorized: "“{label}” filed."
+    dimension: "Analytic allocation changed."
     split: "“{label}” split."
     ignored: "“{label}” ignored."
     undone: "“{label}” back to do."

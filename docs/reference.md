@@ -49,6 +49,7 @@ order: 45
 | `ledger_front_review_accept` | `/comptabilite/lines/{id}/accept` | POST | manage, token |
 | `ledger_front_review_categorize` | `/comptabilite/lines/{id}/categorize` | POST | manage, token |
 | `ledger_front_review_split` | `/comptabilite/lines/{id}/split` | POST | manage, token |
+| `ledger_front_review_dimension` | `/comptabilite/lines/{id}/dimension` | POST | manage, token |
 | `ledger_front_review_ignore` | `/comptabilite/lines/{id}/ignore` | POST | manage, token |
 | `ledger_front_review_undo` | `/comptabilite/lines/{id}/undo` | POST | manage, token |
 | `ledger_front_review_missing` | `/comptabilite/lines/{id}/missing` | POST | manage, token |

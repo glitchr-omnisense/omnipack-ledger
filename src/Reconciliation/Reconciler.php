@@ -27,7 +27,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Turns a bank line into the books: apply() posts it in its bank account's
  * journal - the bank account (512x) against what the suggestion says: the
  * open items' accounts, the rule's account(s), or the party's - and letters
- * it with the open items it settles. Its entry's source is "bank:<line id>",
+ * it with the open items it settles. The analytic dimensions of a part or
+ * of a rule go on the lines they post, never on the bank account's. Its entry's source is "bank:<line id>",
  * so applying it twice posts it once.
  *
  * Stripe and the like go through the 5112 clearing account: the payment
@@ -97,16 +98,17 @@ class Reconciler
             $first = $suggestion->openItems[0];
             $draft->line($first->getAccount()->getNumber(), $in ? 0 : $abs, $in ? $abs : 0, $first->getParty());
         } elseif (null !== $suggestion->rule) {
+            $dimensions = $suggestion->rule->getDimensions();
             foreach ($this->parts($suggestion->rule, $abs) as [$number, $part, $label, $code]) {
                 $party = Account::normalize($number) === $suggestion->rule->getAccount()->getNumber() ? ($suggestion->rule->getParty() ?? $suggestion->party) : null;
                 if (null === $code) {
-                    $draft->line($number, $in ? 0 : $part, $in ? $part : 0, $party, $label);
+                    $draft->line($number, $in ? 0 : $part, $in ? $part : 0, $party, $label, $dimensions);
                     continue;
                 }
                 // A part with a tax code is an amount all taxes included: its base and its VAT.
                 $tax = $this->taxes?->findOneByCode($line->getBook(), $code)
                     ?? throw new ReconciliationException(sprintf('%s: rule "%s" names tax %s, which %s does not have.', $line, $suggestion->rule->getName(), $code, $line->getBook()->getName()));
-                $draft->taxed($number, $in ? 0 : $part, $in ? $part : 0, $tax, true, $party, $label);
+                $draft->taxed($number, $in ? 0 : $part, $in ? $part : 0, $tax, true, $party, $label, $dimensions);
             }
         } elseif (null !== $suggestion->party) {
             // A payment on account: the party's account, lettered later.
@@ -321,7 +323,7 @@ class Reconciler
                     foreach (self::byHolder($part->openItems) as $holder) {
                         $holderNet = array_sum(array_map(fn (EntryLine $item) => $item->getNet(), $holder['items']));
                         if (0 !== $holderNet) {
-                            $draft->line($holder['account']->getNumber(), $holderNet < 0 ? -$holderNet : 0, $holderNet > 0 ? $holderNet : 0, $holder['party'], $part->label);
+                            $draft->line($holder['account']->getNumber(), $holderNet < 0 ? -$holderNet : 0, $holderNet > 0 ? $holderNet : 0, $holder['party'], $part->label, $part->dimensions);
                         }
                         $letterings[] = $holder;
                     }
@@ -329,19 +331,19 @@ class Reconciler
                     continue;
                 }
                 $first = $part->openItems[0];
-                $draft->line($first->getAccount()->getNumber(), $in ? 0 : $part->amount, $in ? $part->amount : 0, $first->getParty(), $part->label);
+                $draft->line($first->getAccount()->getNumber(), $in ? 0 : $part->amount, $in ? $part->amount : 0, $first->getParty(), $part->label, $part->dimensions);
                 continue;
             }
 
             $number = $part->account ?? $part->party->getAccountNumber();
             $party = $part->party;
             if (null === $part->tax) {
-                $draft->line($number, $in ? 0 : $part->amount, $in ? $part->amount : 0, $party, $part->label);
+                $draft->line($number, $in ? 0 : $part->amount, $in ? $part->amount : 0, $party, $part->label, $part->dimensions);
                 continue;
             }
             $tax = $this->taxes?->findOneByCode($line->getBook(), $part->tax)
                 ?? throw new ReconciliationException(sprintf('%s: tax %s is not one of %s\'s.', $line, $part->tax, $line->getBook()->getName()));
-            $draft->taxed($number, $in ? 0 : $part->amount, $in ? $part->amount : 0, $tax, true, $party, $part->label);
+            $draft->taxed($number, $in ? 0 : $part->amount, $in ? $part->amount : 0, $tax, true, $party, $part->label, $part->dimensions);
         }
 
         return $settled;

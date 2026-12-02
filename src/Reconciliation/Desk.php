@@ -11,6 +11,7 @@ use Base\Ledger\Entity\BankLine;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\Entry;
 use Base\Ledger\Entity\EntryLine;
+use Base\Ledger\Entity\EntryLineDimension;
 use Base\Ledger\Entity\Party;
 use Base\Ledger\Entity\ReconciliationRule;
 use Base\Ledger\Entity\Tax;
@@ -30,7 +31,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * The day-to-day reconciliation, whoever does it - the back office's page,
  * the front office's bank screen: what a line may be (the Matcher's
  * suggestions), and what someone says it is - a suggestion accepted, open
- * items, a rule or a party picked, a category, a split -, a line ignored or
+ * items, a rule or a party picked, a category, a split, each maybe with
+ * analytic dimensions, one added afterwards too -, a line ignored or
  * put back, a rule made from a line and applied to the others, the sure
  * suggestions applied, the bank synced. Everything goes through the
  * Reconciler (so BankLineReconciled and BankLineUnreconciled are told, and
@@ -124,24 +126,27 @@ class Desk
     /**
      * The whole line on one account of the book (a category: 627 for bank
      * fees, 455 for an associate's expense), maybe a party's and with a tax
-     * code (an amount all taxes included: its base and its VAT).
+     * code (an amount all taxes included: its base and its VAT), maybe with
+     * analytic dimensions (axis => value) on the lines it posts.
+     *
+     * @param array<string, string|int> $dimensions
      *
      * @throws LedgerException
      */
-    public function categorize(BankLine $line, string $account, ?Party $party = null, ?string $tax = null): Entry
+    public function categorize(BankLine $line, string $account, ?Party $party = null, ?string $tax = null, array $dimensions = []): Entry
     {
         $this->assertAccount($line->getBook(), $account);
 
-        return $this->reconciler->apply($line, Suggestion::ofParts('Catégorie choisie', new Part(abs($line->getAmount()), $account, [], $party, self::code($tax))));
+        return $this->reconciler->apply($line, Suggestion::ofParts('Catégorie choisie', new Part(abs($line->getAmount()), $account, [], $party, self::code($tax), null, $dimensions)));
     }
 
     /**
      * The line spread over several accounts or open items: each part
      * ["amount" => minor units, "account" => number | "items" => [ids],
-     * "party" => id, "tax" => code, "label" => text]. The parts add up to
-     * the line's amount.
+     * "party" => id, "tax" => code, "label" => text, "dimensions" => [axis
+     * => value]]. The parts add up to the line's amount.
      *
-     * @param list<array{amount: int|string, account?: ?string, items?: list<int|string>, party?: int|string|null, tax?: ?string, label?: ?string}> $parts
+     * @param list<array{amount: int|string, account?: ?string, items?: list<int|string>, party?: int|string|null, tax?: ?string, label?: ?string, dimensions?: array<string, string|int>}> $parts
      *
      * @throws LedgerException|\InvalidArgumentException
      */
@@ -169,13 +174,47 @@ class Desk
             if (null !== $account && [] === $items) {
                 $this->assertAccount($book, $account);
             }
-            $built[] = new Part($amount, [] === $items ? $account : null, $items, $party, [] === $items ? self::code($part['tax'] ?? null) : null, ('' === trim((string) ($part['label'] ?? ''))) ? null : mb_substr((string) $part['label'], 0, 255));
+            $built[] = new Part($amount, [] === $items ? $account : null, $items, $party, [] === $items ? self::code($part['tax'] ?? null) : null, ('' === trim((string) ($part['label'] ?? ''))) ? null : mb_substr((string) $part['label'], 0, 255), \is_array($part['dimensions'] ?? null) ? $part['dimensions'] : []);
         }
         if (\count($built) < 1) {
             throw new ReconciliationException(sprintf('%s: a split needs at least one part.', $line));
         }
 
         return $this->reconciler->apply($line, Suggestion::ofParts('Ventilation', ...$built));
+    }
+
+    /**
+     * Adds an analytic axis to what a reconciled line was posted against
+     * (every line of its entry but the bank account's) without undoing it -
+     * the building forgotten when it was classified. Its entry is validated
+     * (the Reconciler posts it so): a line may take an axis it has not got,
+     * never change one (ValidatedEntryGuard) - undo the line and classify it
+     * again for that. Returns how many lines took it.
+     *
+     * @throws LedgerException|\InvalidArgumentException
+     */
+    public function addDimension(BankLine $line, string $axis, string $value): int
+    {
+        $entry = $line->getEntry();
+        if (BankLineStatus::RECONCILED !== $line->getStatus() || null === $entry) {
+            throw new ReconciliationException(sprintf('%s is not reconciled.', $line));
+        }
+        $axis = EntryLineDimension::axis($axis);
+        $value = EntryLineDimension::value($value);
+        $bank = $line->getBankAccount()->getAccount();
+        $lines = array_values(array_filter($entry->getLines()->toArray(), fn (EntryLine $mine) => $mine->getAccount() !== $bank));
+        foreach ($lines as $mine) {
+            if (null !== $mine->getDimension($axis) && $mine->getDimension($axis) !== $value) {
+                throw new ReconciliationException(sprintf('%s: entry %s has its %s already - undo the line to change it.', $line, $entry->getNumber() ?? '', $axis));
+            }
+        }
+        $added = 0;
+        foreach ($lines as $mine) {
+            $added += $mine->addDimension($axis, $value) ? 1 : 0;
+        }
+        $this->unitOfWork->flush();
+
+        return $added;
     }
 
     /** @throws LedgerException */
@@ -193,15 +232,18 @@ class Desk
     /**
      * A rule made from a line someone just placed on $account (« Toujours
      * classer “Monoprix” ainsi »): the line's cleaned label as its words, its
-     * direction, the account, the party, the tax code - then applied to the
-     * book's other lines still to place that it matches. Returns the rule and
-     * the lines it placed, to undo them with undoRule().
+     * direction, the account, the party, the tax code, the analytic
+     * dimensions - then applied to the book's other lines still to place that
+     * it matches. Returns the rule and the lines it placed, to undo them with
+     * undoRule().
+     *
+     * @param array<string, string|int> $dimensions
      *
      * @return array{rule: ReconciliationRule, applied: list<BankLine>}
      *
      * @throws LedgerException
      */
-    public function ruleFrom(BankLine $line, string $account, ?Party $party = null, ?string $tax = null, ?string $pattern = null, ?string $name = null): array
+    public function ruleFrom(BankLine $line, string $account, ?Party $party = null, ?string $tax = null, ?string $pattern = null, ?string $name = null, array $dimensions = []): array
     {
         $book = $line->getBook();
         $target = $this->assertAccount($book, $account);
@@ -211,6 +253,7 @@ class Desk
         }
         $rule = new ReconciliationRule($book, $name ?? mb_substr($this->label($line) ?: $pattern, 0, 255), $pattern, $target, $line->getAmount() < 0 ? RuleSign::OUT : RuleSign::IN);
         $rule->setParty($party);
+        $rule->setDimensions($dimensions);
         if (null !== ($code = self::code($tax))) {
             $rule->setSplit([['account' => $target->getNumber(), 'rest' => true, 'tax' => $code]]);
         }

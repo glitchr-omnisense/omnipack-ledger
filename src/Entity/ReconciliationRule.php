@@ -23,6 +23,9 @@ use Symfony\Component\Validator\Constraints as Assert;
  * A part may carry a tax code ("tax": "A20"): it is then an amount all
  * taxes included, posted as its base and its VAT - a recurring supplier's
  * bank line posts its VAT: [{"account": "6061", "rest": true, "tax": "A20"}].
+ *
+ * $dimensions, when set (axis => value: {"building": "4"}), go on every
+ * line the rule posts but the bank account's.
  */
 #[ORM\Entity(repositoryClass: ReconciliationRuleRepository::class)]
 #[ORM\Table(name: 'ledger_reconciliation_rule')]
@@ -64,6 +67,10 @@ class ReconciliationRule
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $split = null;
 
+    /** @var array<string, string>|null axis => value */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $dimensions = null;
+
     #[ORM\Column]
     private bool $enabled = true;
 
@@ -100,6 +107,24 @@ class ReconciliationRule
     public function setPriority(int $priority): self { $this->priority = $priority; return $this; }
     public function getSplit(): ?array { return $this->split; }
     public function setSplit(?array $split): self { $this->split = [] === $split ? null : $split; return $this; }
+    /** @return array<string, string> axis => value */
+    public function getDimensions(): array { return $this->dimensions ?? []; }
+
+    /** @param array<string, string|int|null> $dimensions axis => value; an empty value is left out */
+    public function setDimensions(?array $dimensions): self
+    {
+        $kept = [];
+        foreach ($dimensions ?? [] as $axis => $value) {
+            if (null !== $value && '' !== trim((string) $value)) {
+                $kept[EntryLineDimension::axis((string) $axis)] = EntryLineDimension::value($value);
+            }
+        }
+        ksort($kept);
+        $this->dimensions = [] === $kept ? null : $kept;
+
+        return $this;
+    }
+
     public function isEnabled(): bool { return $this->enabled; }
     public function setEnabled(bool $enabled): self { $this->enabled = $enabled; return $this; }
 

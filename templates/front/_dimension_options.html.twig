@@ -1,0 +1,12 @@
+{#- The options of an analytic axis offered (Dimensions::choices()): « — » first, then value => label, or group => [value => label]; `selected` the value chosen, if any. -#}
+{%- set selected = selected|default(null) -%}
+<option value="">—</option>
+{%- for value, label in choices -%}
+    {%- if label is iterable -%}
+    <optgroup label="{{ value }}">
+        {%- for inner, text in label %}<option value="{{ inner }}"{{ selected is not same as(null) and selected ~ '' == inner ~ '' ? ' selected' }}>{{ text }}</option>{% endfor -%}
+    </optgroup>
+    {%- else -%}
+    <option value="{{ value }}"{{ selected is not same as(null) and selected ~ '' == value ~ '' ? ' selected' }}>{{ label }}</option>
+    {%- endif -%}
+{%- endfor -%}
