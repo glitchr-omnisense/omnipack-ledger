@@ -35,7 +35,7 @@
         "ext-sodium": "*",
         "doctrine/collections": "^3.1",
         "omnibridge/symfony": "^3.2",
-        "omnipack/admin": "^2.0",
+        "omnipack/admin": "^2.2",
         "omnisense/omnibank": "^1.0",
         "omnisense/omnibase": "^7.2",
         "symfony/config": "^6.0|^7.0|^8.0",
@@ -69,6 +69,8 @@
         "symfony/lock": "Entry numbering one process at a time per book (LockFactory), on top of the unique key",
         "omnisense/omnibill": "Suppliers' invoices received through an approved platform (omnibill/afnor) or dropped by hand, proposed as entries, their statuses sent back",
         "omnibill/pennylane": "The books exported to Pennylane through omnisense/omnibill (omnibill/odoo for Odoo 19 and later)",
+        "omnipack/company": "The tax returns' buttons on their deadlines (Tax\\TaxDeadlineDocuments)",
+        "dompdf/dompdf": "The tax returns' worksheets as PDF (their printable page without it)",
         "horstoeko/zugferd": "Reads the suppliers' invoices: Factur-X and CII (UBL with horstoeko/zugferdublbridge)"
     },
     "scripts": {

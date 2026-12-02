@@ -145,6 +145,8 @@ A **rule** may split the amount: `[{"account": "164", "amount": 85000}, {"accoun
 
 **Analytic axes in the bank review.** A labeler that implements `Dimension\DimensionChoicesInterface` (`choices(Book): array`, axis => [value => label]) makes the front office's bank screen offer a select per axis - in the category picker, each part of a split and each rule - and the values chosen go on the lines posted, not on the bank's. With none, the screen is unchanged ([Analytic axes](docs/usage-dimensions.md#choices-in-the-bank-review)).
 
+**Tax returns.** A country's form - a service implementing `Tax\TaxFormInterface` (key, obligations it answers, the books it applies to, `compute(TaxReturn)`, the amounts typed, what the close freezes, its templates) - gets the book's « Déclarations fiscales » pages (`Book\TaxReturn`, `AdjustTaxReturn`, `CloseTaxReturn`) and, with omnipack/company, its buttons on the deadline (`Tax\TaxDeadlineDocuments`); `Entity\TaxReturn` (`ledger_tax_return`) keeps the period, the amounts typed and what was frozen. The ledger itself ships no form ([Tax returns](docs/usage-tax-returns.md)).
+
 ## Public API
 
 | Class | Methods |

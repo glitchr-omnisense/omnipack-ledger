@@ -17,7 +17,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  * dashboard widgets are loaded only when omnibase/admin is there. The bank feeds go through
  * omnisense/omnibank's gateways when that package is installed (its bundle
  * registered): without it, the ledger, the lettering and the reports work,
- * and the bank screens say Omnibank is missing.
+ * and the bank screens say Omnibank is missing. The tax returns' buttons on
+ * the deadlines (Tax\TaxDeadlineDocuments) are loaded only with omnipack/company.
  */
 return function (ContainerConfigurator $configurator) {
 
@@ -44,6 +45,8 @@ return function (ContainerConfigurator $configurator) {
             $src.'/Admin/',
             $src.'/Omnibill/',
             $src.'/LedgerBundle.php',
+            // A tax return's buttons on its deadline: omnipack/company's documents of a deadline.
+            ...(interface_exists('Base\\Company\\Deadline\\DeadlineDocumentsInterface') ? [] : [$src.'/Tax/TaxDeadlineDocuments.php']),
         ]);
 
     // The public webhook (the admin controllers are loaded below).

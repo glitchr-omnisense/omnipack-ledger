@@ -53,7 +53,7 @@ class EntityMappingTest extends TestCase
         $schema = (new SchemaTool($em))->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata());
         $sql = implode(";\n", $schema->toSql(new MySQL80Platform()));
 
-        foreach (['ledger_book', 'ledger_fiscal_year', 'ledger_account', 'ledger_journal', 'ledger_party', 'ledger_entry', 'ledger_entry_line', 'ledger_bank_connection', 'ledger_bank_account', 'ledger_bank_line', 'ledger_reconciliation_rule', 'ledger_tax', 'ledger_entry_line_dimension'] as $table) {
+        foreach (['ledger_book', 'ledger_fiscal_year', 'ledger_account', 'ledger_journal', 'ledger_party', 'ledger_entry', 'ledger_entry_line', 'ledger_bank_connection', 'ledger_bank_account', 'ledger_bank_line', 'ledger_reconciliation_rule', 'ledger_tax', 'ledger_entry_line_dimension', 'ledger_tax_return'] as $table) {
             self::assertTrue($schema->hasTable($table), $table);
         }
         self::assertStringContainsString('UNIQUE INDEX ledger_entry_source (book_id, source)', $sql);
@@ -61,6 +61,7 @@ class EntityMappingTest extends TestCase
         self::assertStringContainsString('UNIQUE INDEX ledger_bank_line_external (bank_account_id, external_id)', $sql);
         self::assertStringContainsString('UNIQUE INDEX ledger_party_reference (book_id, reference)', $sql);
         self::assertStringContainsString('UNIQUE INDEX ledger_tax_code (book_id, code)', $sql);
+        self::assertStringContainsString('UNIQUE INDEX ledger_tax_return_period (book_id, form, starts_on, part)', $sql);
         self::assertStringContainsString('UNIQUE INDEX ledger_entry_line_dimension_axis (line_id, axis)', $sql);
         self::assertStringContainsString('INDEX ledger_entry_line_dimension_value (axis, value)', $sql);
         self::assertStringContainsString("vat_regime VARCHAR(20) DEFAULT 'none' NOT NULL", $sql);

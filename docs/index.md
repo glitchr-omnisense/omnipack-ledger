@@ -48,6 +48,9 @@ orders stay the application's, which posts what they mean.
   the VAT return (CA3, CA12).
 - [Analytic axes](usage-dimensions.md): dimensions on entry lines, the reports filtered and
   grouped by them, the labelers.
+- [Tax returns](usage-tax-returns.md): an official return's boxes for a period computed from a
+  book, typed over, closed, reached from its deadline - each country's forms behind
+  `Tax\TaxFormInterface`.
 - [Suppliers' invoices](usage-supplier-invoices.md): the invoices received through
   omnisense/omnibill's approved platform or dropped by hand, read, never proposed twice,
   proposed as entries, booked or refused by a person, paid by a bank line; the statuses sent

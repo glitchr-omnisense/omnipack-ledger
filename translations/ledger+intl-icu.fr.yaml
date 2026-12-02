@@ -541,3 +541,11 @@ accounting:
   acknowledge: "Corrigé à la main"
   acknowledge_hint: "Une écriture déjà transmise n'est jamais renvoyée : corrigez-la dans le logiciel, puis marquez-la ici."
   none: "Aucun export encore."
+# The tax returns (Base\Ledger\Tax): the pages' own words; each form brings its document's name and its worksheet's.
+tax:
+  action: "Déclarations fiscales"
+  flash:
+    saved: "{document} {period} : montants enregistrés."
+    closed: "{document} {period} : clôturé, ses données sont figées."
+    reopened: "{document} {period} : rouvert."
+    closed_already: "{document} {period} : clôturé, à rouvrir pour le modifier."

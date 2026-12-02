@@ -14,11 +14,26 @@ use Base\Ledger\Controller\Admin\LedgerAdminTrait;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\Entry;
 use Base\Ledger\Enum\VatRegime;
+use Base\Ledger\Security\Voter\LedgerVoter;
+use Base\Ledger\Tax\TaxForms;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Contracts\Service\Attribute\Required;
 
-/** The books - one per legal entity - with their reports: trial balance, open items, the FEC, and seeding the chart. */
+/**
+ * The books - one per legal entity - with their reports: trial balance, open items, the FEC, and seeding the chart.
+ * A book whose owner files a tax return (Tax\TaxForms::forBook()) has its button, « Déclarations fiscales »: the
+ * pages Book\TaxReturn, AdjustTaxReturn and CloseTaxReturn, the ledger's managers'.
+ */
 class BookCrudController extends AbstractCrudController
 {
+    private ?TaxForms $taxForms = null;
+
+    #[Required]
+    public function setTaxForms(TaxForms $taxForms): void
+    {
+        $this->taxForms = $taxForms;
+    }
+
     public function configureCrud(Crud $crud): Crud
     {
         return parent::configureCrud($crud)->setEntityLabelInSingular('Livre')->setEntityLabelInPlural('Livres comptables');
@@ -48,7 +63,15 @@ class BookCrudController extends AbstractCrudController
             ->linkToRoute('ledger_admin_book_seed', fn (Book $book) => ['book' => $book->getId(), '_token' => $this->actionToken('ledger_book_seed', $book->getId())])
             ->askConfirmation('Ajouter au livre les comptes, journaux et codes de TVA du plan comptable configuré (ledger.chart) qui lui manquent ?');
 
+        $forms = $this->taxForms;
+        $tax = Action::new('taxReturn', '@ledger.tax.action', 'fa-solid fa-file-invoice')
+            ->linkToCrudAction('taxReturn')
+            ->displayIf(fn (Book $book) => [] !== ($forms?->forBook($book) ?? []));
+
         return $this->ledgerActions($actions)
+            // The tax returns' pages: the ledger's managers' (LEDGER_MANAGE, ROLE_ADMIN by default).
+            ->setPermissions(['taxReturn' => LedgerVoter::MANAGE, 'adjustTaxReturn' => LedgerVoter::MANAGE, 'closeTaxReturn' => LedgerVoter::MANAGE])
+            ->add(Action::DETAIL, $tax)
             ->add(Action::INDEX, $balance)->add(Action::DETAIL, $balance)
             ->add(Action::INDEX, $openItems)->add(Action::DETAIL, $openItems)
             ->add(Action::DETAIL, $vat)

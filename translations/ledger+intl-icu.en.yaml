@@ -541,3 +541,11 @@ accounting:
   acknowledge: "Fixed by hand"
   acknowledge_hint: "An entry already sent is never sent again: correct it in the software, then mark it here."
   none: "No export yet."
+# The tax returns (Base\Ledger\Tax): the pages' own words; each form brings its document's name and its worksheet's.
+tax:
+  action: "Tax returns"
+  flash:
+    saved: "{document} {period}: amounts saved."
+    closed: "{document} {period}: closed, its data frozen."
+    reopened: "{document} {period}: open again."
+    closed_already: "{document} {period}: closed, reopen it to change it."

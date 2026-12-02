@@ -107,6 +107,11 @@ and removable) and group by `?by=axis` (« Par axe », among the axes the book's
 compte de résultat per axis is a table of the values, each opening its own statement. The FEC of a
 year downloads from `/fec/{year}`.
 
+**Tax returns** (« Déclarations fiscales » on a book whose owner files a form, `LEDGER_MANAGE`):
+single-action pages on the books' CRUD, `Book\TaxReturn` (`/admin/books/{id}/tax-return?form=&year=`,
+the form's worksheet, `&format=pdf`), `Book\AdjustTaxReturn` (the amounts typed) and
+`Book\CloseTaxReturn` (close, reopen) - see [Tax returns](usage-tax-returns.md).
+
 ## Dashboard widgets
 
 `ledger_bank` (`BankWidgetType`, `@Ledger/admin/widget/bank.html.twig`), for the books the

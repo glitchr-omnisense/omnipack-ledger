@@ -70,7 +70,8 @@ foreach ($candidates as $candidate) {
     }
 
     // Its own classes (prepended: this checkout's, whatever the host installs)
-    // and those of the omnibase/* bundles it requires or suggests, read beside this checkout
+    // and those of the omnibase/* and omnipack/* bundles it requires or suggests (omnipack/company: the tax
+    // returns' buttons on the deadlines), read beside this checkout
     // (the workspace, the harness's vendor/omnibase/) after the host's own: the
     // omnibase harness installs only some of them.
     $composer = static fn (string $directory): array => json_decode((string) file_get_contents($directory.'/composer.json'), true) ?: [];
@@ -80,7 +81,7 @@ foreach ($candidates as $candidate) {
     $required = array_keys(($composer(__DIR__.'/..')['require'] ?? []) + ($composer(__DIR__.'/..')['suggest'] ?? []));
     for ($seen = []; null !== $package = array_shift($required);) {
         $sibling = __DIR__.'/../../'.substr($package, \strlen('omnibase/'));
-        if (!str_starts_with($package, 'omnibase/') || isset($seen[$package]) || !is_file($sibling.'/composer.json')) {
+        if (!(str_starts_with($package, 'omnibase/') || str_starts_with($package, 'omnipack/')) || isset($seen[$package]) || !is_file($sibling.'/composer.json')) {
             continue;
         }
         $seen[$package] = true;

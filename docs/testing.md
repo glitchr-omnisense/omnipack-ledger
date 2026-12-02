@@ -14,7 +14,9 @@ vendor/bin/phpunit -c vendor/omnipack/ledger         # from an application that 
 
 The tests need no database: entities are built in memory and repositories are stubs
 (`tests/InMemoryLedger.php`); the mapping is checked against a MySQL schema
-(`Entity/MappingTest`). The statement uploads go through omnisense/omnibank's real `files`
+(`Entity/MappingTest`). The omnibase/* and omnipack/* packages it requires or suggests are read
+beside this checkout when the host has none (omnipack/company for the tax returns' deadline
+buttons: mount the workspace, `-v ~/Sites/omnipack:/srv/omnipack:ro -w /srv/omnipack/ledger`). The statement uploads go through omnisense/omnibank's real `files`
 gateway. `tests/bootstrap.php` uses whichever autoloader exists (`LEDGER_AUTOLOAD`, this
 checkout's, the host's, `/srv/app/vendor`) and registers omnisense/omnibank's `core` and
 `files` from `OMNIBANK_PATH`, a checkout beside this one, or `/srv/omnibank`, when the host
@@ -80,6 +82,9 @@ docker run --rm --network none \
 | `Security/LedgerVoterTest` | the admin role views and manages everything; an application grants a book through `BookAccessInterface` |
 | `DependencyInjection/LedgerExtensionTest` | the defaults and the services; configured values |
 | `Entity/MappingTest` | the mapping is valid; the tables and their unique keys |
+| `Tax/TaxReturnsTest` | a return's period (a calendar year, another one, a part), the amounts typed, the close and the reopening; the forms a book files, by key, by obligation; the return a page asks for (the first form, last year, the one saved, another part, a fiscal year) and its 404s |
+| `Tax/TaxDeadlineDocumentsTest` | with omnipack/company (beside this checkout): a key's period; the buttons of a deadline on the book carrying its SIREN or whose owner the form knows by it, the sections; another obligation, an unknown company, a book the form does not apply to: none |
+| `WithoutDoctrineTest` | the bundle on omnibridge/eloquent without Doctrine: the tables made, a book and a tax return written and read back |
 | `Templates/TemplatesTest` | the reconciliation page, the bank review and its rules with and without dimension choices, the reports, the VAT return, the statement per axis and its filter, the upload and connect pages, the widgets render |
 | `Controller/CrudRequiredFieldsTest`, `Controller/Admin/CrudFormsTest`, `Controller/Admin/NewFormsSubmitTest` | the CRUDs' required fields; enums chosen through `EnumType` and related records picked in a list, not embedded; each "new" form writes every field it shows, a fiscal year ending before it starts is a form error, book and code fixed once created |
 

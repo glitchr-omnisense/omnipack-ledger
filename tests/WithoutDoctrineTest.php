@@ -5,6 +5,7 @@ namespace Tests\Base\Ledger;
 use Base\Admin\AdminBundle;
 use Base\Database\Repository\Repositories;
 use Base\Ledger\Entity\Book;
+use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\LedgerBundle;
 use Base\Testing\PackageKernel;
 use Base\Testing\WithoutPackages;
@@ -55,7 +56,7 @@ final class WithoutDoctrineTest extends TestCase
 
         $pdo = $container->get('omnibridge.eloquent.connection')->getPdo();
         $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(\PDO::FETCH_COLUMN);
-        foreach (['ledger_book', 'ledger_account'] as $table) {
+        foreach (['ledger_book', 'ledger_account', 'ledger_tax_return'] as $table) {
             self::assertContains($table, $tables, $table.' made by omnibridge:schema:create');
         }
         if (class_exists('Omnibill\\Registry')) {
@@ -73,6 +74,18 @@ final class WithoutDoctrineTest extends TestCase
         $book = $container->get(Repositories::class)->of(Book::class)->findOneBy(['name' => 'Without Doctrine']);
         self::assertInstanceOf(Book::class, $book);
         self::assertSame('Without Doctrine', $book->getName());
+
+        // A tax return: its period, the amounts typed and what its close froze, read back by its book and form.
+        $unitOfWork->persist(TaxReturn::ofYear($book, 'xx.form', 2025)->setOverrides(['1' => ['a' => 12345]])->close(['holders' => [['name' => 'A', 'shares' => 1]]]));
+        $unitOfWork->flush();
+        $unitOfWork->clear();
+        $returns = $container->get(Repositories::class)->of(TaxReturn::class)->findBy(['book' => $container->get(Repositories::class)->of(Book::class)->findOneBy(['name' => 'Without Doctrine']), 'form' => 'xx.form']);
+        self::assertCount(1, $returns);
+        self::assertSame('2025-01-01', $returns[0]->getStartsOn()->format('Y-m-d'));
+        self::assertNull($returns[0]->getPart());
+        self::assertSame(12345, $returns[0]->getOverride('1', 'a'));
+        self::assertSame(['holders' => [['name' => 'A', 'shares' => 1]]], $returns[0]->getSnapshot());
+        self::assertTrue($returns[0]->isClosed());
 
         self::assertSame([], array_values(array_filter(get_declared_classes(), static fn (string $class): bool => str_starts_with($class, 'Doctrine\\ORM\\') || str_starts_with($class, 'Symfony\\Bridge\\Doctrine\\'))));
         $kernel->shutdown();
