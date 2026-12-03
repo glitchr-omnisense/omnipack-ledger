@@ -37,7 +37,8 @@ final class CloseTaxReturn extends AbstractCrudAction
             $return->close($form->snapshot($return));
             $flash = ['success', 'tax.flash.closed'];
         }
-        if (null === $return->getId()) {
+        // A return never kept and not closed has nothing to keep: reopening it writes no row.
+        if (null === $return->getId() && $return->isClosed()) {
             $this->unitOfWork()->persist($return);
         }
         $this->unitOfWork()->flush();

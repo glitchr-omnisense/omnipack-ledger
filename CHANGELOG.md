@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 - 2026-12-03
+
+Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
+omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2).
+
+- `doctrine/orm`, `doctrine/doctrine-bundle` and `symfony/doctrine-bridge` (which nothing used) leave `require`; they
+  stay in `require-dev` for the Doctrine half of the suite. A site on Doctrine requires them itself, with
+  `omnibridge/doctrine`; one on Eloquent requires `omnibridge/eloquent`. `doctrine/collections` (the entities'
+  collections, no ORM) is required; `omnisense/omnibase` `^7.2`, `omnibridge/symfony` `^3.2`.
+- The suppliers' invoices and the accounting exports (`src/Omnibill/Entity`, with omnisense/omnibill) are declared
+  through `base.entity_folders` in place of a Doctrine mapping of their own (its alias `LedgerOmnibill` with it): their
+  tables exist on either persistence.
+- Tested without Doctrine: `tests/WithoutDoctrineTest` boots the bundle on `Base\Testing\PackageKernel`, Doctrine's
+  namespaces absent, makes the schema with `omnibridge:schema:create` and writes and reads a book.
 
 An analytic dimension can be chosen in the bank review, generically: the ledger offers what the labelers offer.
 
@@ -40,21 +53,6 @@ each country's (or a package's, such as omnipack/estate's rental income return) 
   SIREN, then the worksheet's sections.
 - `omnipack/admin` `^2.2` (`#[CrudAction]` classes); `omnipack/company` and `dompdf/dompdf` suggested. The tests'
   bootstrap reads the omnipack/* packages beside the checkout as it does the omnibase/* ones.
-
-## 3.0.0
-
-Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
-omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2).
-
-- `doctrine/orm`, `doctrine/doctrine-bundle` and `symfony/doctrine-bridge` (which nothing used) leave `require`; they
-  stay in `require-dev` for the Doctrine half of the suite. A site on Doctrine requires them itself, with
-  `omnibridge/doctrine`; one on Eloquent requires `omnibridge/eloquent`. `doctrine/collections` (the entities'
-  collections, no ORM) is required; `omnisense/omnibase` `^7.2`, `omnibridge/symfony` `^3.2`.
-- The suppliers' invoices and the accounting exports (`src/Omnibill/Entity`, with omnisense/omnibill) are declared
-  through `base.entity_folders` in place of a Doctrine mapping of their own (its alias `LedgerOmnibill` with it): their
-  tables exist on either persistence.
-- Tested without Doctrine: `tests/WithoutDoctrineTest` boots the bundle on `Base\Testing\PackageKernel`, Doctrine's
-  namespaces absent, makes the schema with `omnibridge:schema:create` and writes and reads a book.
 
 ## 2.0.1
 
