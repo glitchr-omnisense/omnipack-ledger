@@ -198,6 +198,79 @@ abstract class AbstractTaxForm implements TaxFormInterface
         }
     }
 
+    /**
+     * The VAT figures' rows over [$from, $to] (EntryLineRepository::taxTotals()), the VAT due on receipt moved to the
+     * day it is received: the taxed lines on $onReceipt (an account under which the VAT of services awaits payment)
+     * count, whatever their date, in the period their invoice was settled - the latest date of the lines lettered
+     * with the entry's line of its party (the customer's invoice and the payment lettered together) -; an invoice not
+     * lettered yet, or settled after $to, is not due yet (listed in $pending: label, detail, VAT). Without
+     * $onReceipt, the rows as the entries' dates give them.
+     *
+     * @param list<array{label: string, detail: string, amount: int}> $pending
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function vatRows(Book $book, \DateTimeImmutable $from, \DateTimeImmutable $to, ?string $onReceipt = null, ?array &$pending = null): array
+    {
+        $pending = [];
+        if (null === $this->lines) {
+            return [];
+        }
+        $rows = $this->lines->taxTotals($book, $from, $to);
+        if (null === $onReceipt) {
+            return $rows;
+        }
+        $rows = array_values(array_filter($rows, static fn (array $row) => !str_starts_with((string) $row['account'], $onReceipt)));
+        $received = [];
+        foreach ($this->lines->forLedger($book, null, $to, $onReceipt) as $line) {
+            $tax = $line->getTax();
+            if (null === $tax) {
+                continue;
+            }
+            $settled = $this->settledOn($book, $line);
+            if (null === $settled || $settled > $to) {
+                $pending[] = ['label' => $line->getEntry()->getDate()->format('d/m/Y').' '.$line->getEntry()->getLabel(), 'detail' => (string) $line->getEntry()->getPiece(), 'amount' => $line->getCredit() - $line->getDebit()];
+                continue;
+            }
+            if ($settled < $from) {
+                continue;
+            }
+            $key = $tax->getCode().'|'.$line->getAccount()->getNumber();
+            $received[$key] ??= ['code' => $tax->getCode(), 'label' => $tax->getLabel(), 'rate' => $tax->getRate(), 'kind' => $tax->getKind(), 'account' => $line->getAccount()->getNumber(),
+                'tax_account' => $tax->getAccount()?->getNumber(), 'deductible_account' => $tax->getDeductibleAccount()?->getNumber(), 'debit' => 0, 'credit' => 0, 'base_debit' => 0, 'base_credit' => 0];
+            $received[$key]['debit'] += $line->getDebit();
+            $received[$key]['credit'] += $line->getCredit();
+            $received[$key][$line->getDebit() > 0 ? 'base_debit' : 'base_credit'] += (int) $line->getTaxBase();
+        }
+
+        return [...$rows, ...array_values($received)];
+    }
+
+    /**
+     * The day a line's invoice was settled: the latest date of the lines lettered with the lines of its entry that
+     * name a party (the customer's), all of them lettered; null while one is not.
+     */
+    private function settledOn(Book $book, \Base\Ledger\Entity\EntryLine $line): ?\DateTimeImmutable
+    {
+        $settled = null;
+        $found = false;
+        foreach ($line->getEntry()->getLines() as $other) {
+            if ($other === $line || null === $other->getParty()) {
+                continue;
+            }
+            $found = true;
+            if (null === $other->getLetter()) {
+                return null;
+            }
+            foreach ($this->lines?->findByLetter($book, $other->getLetter()) ?? [] as $lettered) {
+                $date = $lettered->getEntry()->getDate();
+                $settled = null === $settled || $date > $settled ? $date : $settled;
+            }
+        }
+
+        return $found ? $settled : null;
+    }
+
     /** A note or a warning of the worksheet: a translation key of the `ledger` domain and its parameters. */
     protected static function note(string $key, array $params = []): array
     {

@@ -25,6 +25,12 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
 - `Tax\France\VatInstalment` (`fr.3514`, « Acompte de TVA (3514) », obligations `fr.vat.ca12.instalment.07|12`) on
   `Tax\France\Form3514` (the 2015 edition, the latest): line 01 is 55 % / 40 % of line 57 of the last annual return
   closed, line 02 its credit imputed (line 52); typed the first year; the 1 000 € dispense.
+- `Tax\France\VatAnnualReturn` (`fr.3517-s`, « CERFA 3517-S (CA12E) », obligation `fr.vat.ca12`) on
+  `Tax\France\Form3517S` (2026): the fiscal year's taxed operations by rate, exempt base, deductible VAT, line 24 from
+  the previous return's line 51, line 30 from 44581, 57 the next instalments' base. VAT on services due on receipt:
+  the VAT lines on 44574 count in the year their invoice is settled (the customer's line lettered with its payment,
+  on the latest date of the lettered lines); those not settled at the closing are listed
+  (`AbstractTaxForm::vatRows()`).
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 
