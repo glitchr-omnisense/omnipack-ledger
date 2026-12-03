@@ -38,6 +38,9 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
   deficits carried from the previous return (982, 360, 870), the value added, the part taxed at 15 %; the fiscal
   adjustments, disposals, staff, holders and subsidiaries typed. The PCG mapping is ours: the worksheet says it is
   to be reviewed by an accountant.
+- `Tax\France\CorporateTaxBalance` (`fr.2572`, « Relevé de solde 2572 », obligation `fr.is.balance`) on
+  `Tax\France\Form2572` (2026): I-A01/I-A02 on the year's 2065 (closed, else computed from the books), II-D01 the
+  year's closed 2571s (else 444's debits), the balance 01/11 or the excess 06/12; the credits typed.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 
