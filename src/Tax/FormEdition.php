@@ -41,11 +41,11 @@ abstract class FormEdition
     }
 
     /**
-     * Per edition: code (the form's number), cerfa (its registration number, null when none is printed), tables
+     * Per edition: code (the form's number), registration (its registration number, as the administration prints it; null when none is), tables
      * (table => box => line definition), accounts (account prefix => the cell it feeds, or the reason it is not
      * carried: a word with no box of that name), filing (a translation key: how it is filed).
      *
-     * @return array<int, array{code: string, cerfa?: ?string, tables: array<string, array<string, array<string, mixed>>>, accounts?: array<string, string>, filing?: string}>
+     * @return array<int, array{code: string, registration?: ?string, tables: array<string, array<string, array<string, mixed>>>, accounts?: array<string, string>, filing?: string}>
      */
     abstract protected static function editions(): array;
 
@@ -78,9 +78,9 @@ abstract class FormEdition
         return $this->definition()['code'];
     }
 
-    public function cerfa(): ?string
+    public function registration(): ?string
     {
-        return $this->definition()['cerfa'] ?? null;
+        return $this->definition()['registration'] ?? null;
     }
 
     /** How it is filed: a translation key, null when the worksheet says nothing. */

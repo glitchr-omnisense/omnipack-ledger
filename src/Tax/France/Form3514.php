@@ -29,7 +29,7 @@ final class Form3514 extends F
     {
         return [
             2015 => [
-                'code' => '3514-SD', 'cerfa' => '11744*10', 'filing' => 'tax.fr.filing.vat',
+                'code' => '3514-SD', 'registration' => '11744*10', 'filing' => 'tax.fr.filing.vat',
                 'tables' => [
                     'instalment' => [
                         '01' => ['kind' => F::CARRIED],

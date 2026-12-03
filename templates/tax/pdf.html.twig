@@ -16,7 +16,7 @@
 {% set form = figures.form %}
 {% set euros = figures.euros %}
 <h1>{{ document|trans }} · {{ book.name }}</h1>
-<p>{{ 'tax.worksheet.subtitle'|trans({form: form.code, cerfa: form.cerfa ? '(cerfa ' ~ form.cerfa ~ ')' : '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</p>
+<p>{{ 'tax.worksheet.subtitle'|trans({form: form.code, numbered: form.registration ? 'yes' : 'no', registration: form.registration ?? '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</p>
 {% if not figures.exact %}<p class="warn">{{ 'tax.worksheet.not_exact'|trans({wanted: form.wanted, edition: form.edition}) }}</p>{% endif %}
 {% for warning in figures.warnings %}<p class="warn">{{ warning.key|trans(warning.params ?? {}) }}</p>{% endfor %}
 {% if figures.closed %}<p class="muted">{{ 'tax.worksheet.closed'|trans({date: tax_return.closedAt|date('d/m/Y')}) }}</p>{% endif %}

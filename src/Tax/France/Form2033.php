@@ -108,7 +108,7 @@ final class Form2033 extends F
 
         return [
             2026 => [
-                'code' => '2033-SD', 'cerfa' => '15948*08', 'filing' => 'tax.fr.filing.results',
+                'code' => '2033-SD', 'registration' => '15948*08', 'filing' => 'tax.fr.filing.results',
                 'tables' => [
                     'A-assets' => [
                         'A010' => $asset('A010', '010', '012'), 'A014' => $asset('A014', '014', '016'), 'A028' => $asset('A028', '028', '030'), 'A040' => $asset('A040', '040', '042'),

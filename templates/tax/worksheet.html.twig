@@ -10,7 +10,7 @@
     <span class="admin-header-icon"><i class="fa-solid fa-file-invoice"></i></span>
     <div class="admin-header-titles">
         <h1>{{ document|trans }} · {{ book.name }}</h1>
-        <div class="admin-header-subtitle">{{ 'tax.worksheet.subtitle'|trans({form: form.code, cerfa: form.cerfa ? '(cerfa ' ~ form.cerfa ~ ')' : '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</div>
+        <div class="admin-header-subtitle">{{ 'tax.worksheet.subtitle'|trans({form: form.code, numbered: form.registration ? 'yes' : 'no', registration: form.registration ?? '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</div>
     </div>
 </div>
 {% endblock %}

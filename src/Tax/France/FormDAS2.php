@@ -28,7 +28,7 @@ final class FormDAS2 extends F
     {
         return [
             2026 => [
-                'code' => 'DAS2-T-SD', 'cerfa' => null, 'filing' => 'tax.fr.filing.list',
+                'code' => 'DAS2-T-SD', 'registration' => null, 'filing' => 'tax.fr.filing.list',
                 'tables' => [
                     'summary' => [
                         'beneficiaries' => ['unit' => 'count', 'codes' => [F::AMOUNT => '']],

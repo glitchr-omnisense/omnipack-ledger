@@ -43,7 +43,7 @@ final class Form2065 extends F
                     $tables[$table][(string) $box] = $line + ['key' => 'tax.fr.2033.'.$box];
                 }
             }
-            $editions[$edition] = ['code' => '2065-SD', 'cerfa' => '11084*28', 'filing' => 'tax.fr.filing.results', 'tables' => $tables, 'accounts' => $liasse['accounts']];
+            $editions[$edition] = ['code' => '2065-SD', 'registration' => '11084*28', 'filing' => 'tax.fr.filing.results', 'tables' => $tables, 'accounts' => $liasse['accounts']];
         }
 
         return $editions;

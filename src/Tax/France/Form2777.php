@@ -31,7 +31,7 @@ final class Form2777 extends F
 
         return [
             2026 => [
-                'code' => '2777-SD', 'cerfa' => '10024*35', 'filing' => 'tax.fr.filing.levy',
+                'code' => '2777-SD', 'registration' => '10024*35', 'filing' => 'tax.fr.filing.levy',
                 'tables' => ['levies' => $tables],
             ],
         ];

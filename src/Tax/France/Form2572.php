@@ -28,7 +28,7 @@ final class Form2572 extends F
 
         return [
             2026 => [
-                'code' => '2572-SD', 'cerfa' => '12404*23', 'filing' => 'tax.fr.filing.payment',
+                'code' => '2572-SD', 'registration' => '12404*23', 'filing' => 'tax.fr.filing.payment',
                 'tables' => [
                     'I-A' => [
                         'I-A01' => ['columns' => 'base,amount', 'kind' => F::CARRIED, 'formulas' => ['amount' => ['I-A01.base' => self::NORMAL_RATE]]],

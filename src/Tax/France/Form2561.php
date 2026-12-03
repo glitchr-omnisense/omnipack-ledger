@@ -22,7 +22,7 @@ final class Form2561 extends F
     {
         return [
             2026 => [
-                'code' => '2561', 'cerfa' => '11428*28', 'filing' => 'tax.fr.filing.list',
+                'code' => '2561', 'registration' => '11428*28', 'filing' => 'tax.fr.filing.list',
                 'tables' => [
                     'totals' => [
                         'AY' => [], 'BN' => [],

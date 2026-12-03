@@ -551,7 +551,7 @@ tax:
     closed_already: "{document} {period}: closed, reopen it to change it."
   # The worksheet of the forms built on Tax\FormEdition (templates/tax/).
   worksheet:
-    subtitle: "{form} {cerfa} · edition {edition} · {from} to {to} {part}"
+    subtitle: "{form}{numbered, select, yes { (no. {registration})} other {}} · edition {edition} · {from} to {to} {part}"
     not_exact: "The {wanted} edition of the form is not published yet: the {edition} one stands in for it."
     closed: "Closed on {date}: its data is frozen."
     open: "Open: the amounts follow the entries."

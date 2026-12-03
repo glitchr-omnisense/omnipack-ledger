@@ -28,7 +28,7 @@ final class Form3310CA3 extends F
 
         return [
             2026 => [
-                'code' => '3310-CA3-SD', 'cerfa' => '10963*31', 'filing' => 'tax.fr.filing.vat',
+                'code' => '3310-CA3-SD', 'registration' => '10963*31', 'filing' => 'tax.fr.filing.vat',
                 'tables' => [
                     'A' => [
                         'A1' => [], 'A2' => ['kind' => F::TYPED], 'A3' => [], 'A4' => ['kind' => F::TYPED], 'A5' => ['kind' => F::TYPED],

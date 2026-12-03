@@ -31,7 +31,7 @@ final class Form3517S extends F
 
         return [
             2026 => [
-                'code' => '3517-S-SD', 'cerfa' => '11417*27', 'filing' => 'tax.fr.filing.vat',
+                'code' => '3517-S-SD', 'registration' => '11417*27', 'filing' => 'tax.fr.filing.vat',
                 'tables' => [
                     'I' => [
                         '01' => $typed, '02' => $typed, '03' => [], '3A' => $typed, '3B' => $typed, '04' => $typed, '4B' => $typed, '4D' => $typed,

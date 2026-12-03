@@ -83,6 +83,7 @@ class TaxWorksheetTest extends TestCase
         self::assertStringContainsString('account=44571', $html, 'the general ledger on the account');
         self::assertStringContainsString('pas encore publié', $html, 'the 2027 edition not known');
         self::assertStringContainsString('Comptes non reportés', $html);
+        self::assertStringContainsString('3310-CA3-SD (cerfa n° 10963*31) · millésime 2026', $pdf);
         self::assertStringContainsString('277&nbsp;<span class="eur">€</span>', $pdf, '500 - 100 - 123 = 277 € due');
     }
 
