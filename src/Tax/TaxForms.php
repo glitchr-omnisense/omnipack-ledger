@@ -42,11 +42,26 @@ class TaxForms
     {
         $forms = [];
         foreach ($this->forms as $form) {
-            if (\in_array($code, $form->obligations(), true)) {
+            if (self::answers($form, $code)) {
                 $forms[] = $form;
             }
         }
 
         return $forms;
+    }
+
+    /** The part of the period a form's return is for an obligation's code (TaxFormInterface::obligations()), null when none. */
+    public static function partOf(TaxFormInterface $form, string $code): ?string
+    {
+        $obligations = $form->obligations();
+
+        return isset($obligations[$code]) && \is_string($obligations[$code]) && !array_is_list($obligations) ? $obligations[$code] : null;
+    }
+
+    private static function answers(TaxFormInterface $form, string $code): bool
+    {
+        $obligations = $form->obligations();
+
+        return array_is_list($obligations) ? \in_array($code, $obligations, true) : \array_key_exists($code, $obligations);
     }
 }

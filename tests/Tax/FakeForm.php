@@ -9,7 +9,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /** A form of a made-up country, "xx.annual": the books named "XX ..." file it; its owners are known by a table. */
-final class FakeForm implements TaxFormInterface
+class FakeForm implements TaxFormInterface
 {
     /** @param array<int, string> $sirens book id => its owner's SIREN */
     public function __construct(private readonly string $key = 'xx.annual', private readonly array $sirens = [])

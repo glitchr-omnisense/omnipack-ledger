@@ -6,15 +6,20 @@ use Base\Ledger\Entity\Book;
 use Base\Ledger\Enum\TaxKind;
 use Base\Ledger\Enum\VatRegime;
 use Base\Ledger\Repository\EntryLineRepository;
+use Base\Ledger\Tax\France\Form3310CA3;
 
 /**
- * The VAT return of a book over a period, from its taxed lines (those whose
- * tax code is set, EntryLine::$tax): the CA3's boxes - operations (01 sales,
- * 03 intra-EU acquisitions, 05 exempt), the VAT due per rate (08, 9B, 09,
- * 13), 16 the gross VAT, 17 the part of it on intra-EU acquisitions, 19 and
- * 20 the VAT deductible on fixed assets and on goods and services, 23 their
- * total, then 25 the credit or 28 the net VAT due - and the CA12's yearly
- * totals for the simplified regime.
+ * The VAT figures of a book over a period, from its taxed lines (those whose
+ * tax code is set, EntryLine::$tax): the operations (sales, intra-EU
+ * acquisitions, exempt), the base and VAT per rate, the gross VAT, the part
+ * of it on reverse charges, the VAT deductible on fixed assets and on goods
+ * and services, their total, then the credit or the net VAT due. A country's
+ * forms number them (Tax\France\Form3310CA3, Form3517S).
+ *
+ * Deprecated keys, kept until 4.0: `boxes` (the CA3's boxes, numbered as
+ * the 2026 form through Tax\France\Form3310CA3), `ca12` (the CA12's
+ * totals) and `form` (VatRegime::form()) - the French forms are
+ * Tax\France's (VatPeriodicReturn, VatAnnualReturn).
  *
  * A credit note (a VAT line on the other side) counts negatively. Draft
  * entries count, as in the other reports. The credit carried over from the
@@ -23,12 +28,16 @@ use Base\Ledger\Repository\EntryLineRepository;
  */
 class VatReturn
 {
-    /** Rate (basis points) => [CA3 box, label]. 2.1 % in mainland France goes in box 13 (annex 3310 A). */
+    /**
+     * Rate (basis points) => [CA3 box, label], as the 2026 CA3 numbers them.
+     *
+     * @deprecated since 3.1, removed in 4.0: Tax\France\Form3310CA3::RATES
+     */
     public const RATES = [
         2000 => ['08', 'Taux normal 20 %'],
         1000 => ['9B', 'Taux réduit 10 %'],
         550 => ['09', 'Taux réduit 5,5 %'],
-        210 => ['13', 'Taux particulier 2,1 % (annexe 3310 A)'],
+        210 => ['T6', 'Taux de 2,1 % (France continentale)'],
     ];
 
     public function __construct(private readonly EntryLineRepository $lines)
@@ -116,28 +125,12 @@ class VatReturn
         $netDue = max(0, $gross - $deductible['total']);
         $credit = max(0, $deductible['total'] - $gross);
 
-        $boxes = [
-            ['box' => '01', 'label' => 'Ventes, prestations de services', 'base' => $operations['sales'], 'amount' => null],
-            ['box' => '03', 'label' => 'Acquisitions intracommunautaires', 'base' => $operations['acquisitions'], 'amount' => null],
-            ['box' => '05', 'label' => 'Autres opérations non imposables', 'base' => $operations['exempt'], 'amount' => null],
-        ];
-        foreach ($rates as $line) {
-            $boxes[] = ['box' => $line['box'] ?? '', 'label' => $line['label'], 'base' => $line['base'], 'amount' => $line['vat']];
-        }
-        array_push($boxes,
-            ['box' => '16', 'label' => 'Total de la TVA brute due', 'base' => null, 'amount' => $gross],
-            ['box' => '17', 'label' => 'Dont TVA sur acquisitions intracommunautaires', 'base' => null, 'amount' => $reverse['vat']],
-            ['box' => '19', 'label' => 'TVA déductible : biens constituant des immobilisations', 'base' => null, 'amount' => $deductible['fixed_assets']],
-            ['box' => '20', 'label' => 'TVA déductible : autres biens et services', 'base' => null, 'amount' => $deductible['goods_services']],
-            ['box' => '23', 'label' => 'Total de la TVA déductible', 'base' => null, 'amount' => $deductible['total']],
-            ['box' => '25', 'label' => 'Crédit de TVA', 'base' => null, 'amount' => $credit],
-            ['box' => '28', 'label' => 'TVA nette due', 'base' => null, 'amount' => $netDue],
-        );
+        $figures = ['operations' => $operations, 'rates' => $rates, 'gross' => $gross, 'reverse_charge' => $reverse, 'deductible' => $deductible, 'net_due' => $netDue, 'credit' => $credit];
 
         return [
             'regime' => $regime,
             'liable' => $regime->isLiable(),
-            'form' => $regime->form(),
+            'form' => $regime->form(), // deprecated (removed in 4.0)
             'operations' => $operations,
             'rates' => $rates,
             'gross' => $gross,
@@ -145,7 +138,8 @@ class VatReturn
             'deductible' => $deductible,
             'net_due' => $netDue,
             'credit' => $credit,
-            'boxes' => $boxes,
+            // Deprecated (removed in 4.0): the French forms' numbering is Tax\France's.
+            'boxes' => Form3310CA3::legacyBoxes($figures),
             'ca12' => [
                 'collected' => $gross,
                 'deductible_goods_services' => $deductible['goods_services'],

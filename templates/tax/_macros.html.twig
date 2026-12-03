@@ -1,0 +1,2 @@
+{# The amounts of a return in whole euros, one way everywhere - the worksheet and its PDF: « 1 860 € », « 0 € », « -463 € »; a no-break space before the euro sign, which keeps its own small margin (a PDF reads « 0 € », not « 0€ »). A count (unit "count") as it is. #}
+{% macro euros(amount, unit) %}{% if unit|default('eur') == 'count' %}{{ amount }}{% else %}{{ amount|number_format(0, ',', ' ') }}&nbsp;<span class="eur">€</span>{% endif %}{% endmacro %}

@@ -1,0 +1,20 @@
+{# What a return lists beside its boxes: the form's own lists (figures.data.lists: title key => rows of label, detail and amount in cents), the accounts not carried, the notes. #}
+{% import '@Ledger/tax/_macros.html.twig' as tax %}
+{% for title, rows in figures.data.lists ?? {} %}
+<div class="card">
+    <h3>{{ title|trans({}, 'ledger') }}</h3>
+    <table class="sheet">{% for row in rows %}<tr><td>{{ row.label }}</td><td>{{ row.detail ?? '' }}</td><td class="num">{{ tax.euros((row.amount / 100)|round) }}</td></tr>{% else %}<tr><td>{{ 'tax.worksheet.none'|trans({}, 'ledger') }}</td></tr>{% endfor %}</table>
+</div>
+{% endfor %}
+{% if figures.notCarried %}
+<div class="card">
+    <h3>{{ 'tax.worksheet.not_carried'|trans({}, 'ledger') }}</h3>
+    <table class="sheet">{% for row in figures.notCarried %}<tr><td>{{ row.account }} {{ row.label }}</td><td>{{ ('tax.reason.' ~ row.reason)|trans({}, 'ledger') }}</td><td class="num">{{ row.amount|ledger_money(book.currency) }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% if figures.notes %}
+<div class="card">
+    <h3>{{ 'tax.worksheet.notes'|trans({}, 'ledger') }}</h3>
+    <ul>{% for note in figures.notes %}<li>{{ note.key|trans(note.params ?? {}, 'ledger') }}</li>{% endfor %}</ul>
+</div>
+{% endif %}

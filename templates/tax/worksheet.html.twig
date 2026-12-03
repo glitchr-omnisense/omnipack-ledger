@@ -1,0 +1,100 @@
+{# A return on a form built on Base\Ledger\Tax\FormEdition (Tax\TaxReturnFigures), drawn by the book's page Controller\Admin\Book\TaxReturn: the form's tables, each box a row, its cells in euros as the form takes them - an input typed over when the return is open -, where each amount comes from (an account: the general ledger on it), the formulas, the accounts not carried, the notes. #}
+{% extends '@Admin/layout.html.twig' %}
+{% trans_default_domain 'ledger' %}
+
+{% block page_title %}{{ document|trans }} · {{ book.name }}{% endblock %}
+
+{% block content_header %}
+{% set form = figures.form %}
+<div class="admin-header">
+    <span class="admin-header-icon"><i class="fa-solid fa-file-invoice"></i></span>
+    <div class="admin-header-titles">
+        <h1>{{ document|trans }} · {{ book.name }}</h1>
+        <div class="admin-header-subtitle">{{ 'tax.worksheet.subtitle'|trans({form: form.code, cerfa: form.cerfa ? '(cerfa ' ~ form.cerfa ~ ')' : '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% import '@Ledger/tax/_macros.html.twig' as tax %}
+{% set form = figures.form %}
+{% set closed = figures.closed %}
+{% set euros = figures.euros %}
+{% set crud = admin_entity_crud(book) %}
+{{ include('@Ledger/admin/_style.html.twig') }}
+<style>
+    .ledger-tax .sheet td, .ledger-tax .sheet th { font-size: .9em; vertical-align: top; }
+    .ledger-tax .sheet .box { white-space: nowrap; font-weight: 700; }
+    .ledger-tax .sheet tr.formula td { background: rgba(0,0,0,.03); }
+    .ledger-tax .sheet tr.formula td.num { font-weight: 700; }
+    .ledger-tax .sheet input { width: 8rem; text-align: right; }
+    .ledger-tax .src { display: block; font-size: .78em; opacity: .75; }
+    .ledger-tax .typed { color: #b35c00; font-weight: 700; }
+    .ledger-tax .muted { opacity: .65; font-size: .85em; }
+    .ledger-tax .eur { padding-left: 1.5pt; }
+</style>
+<div class="ledger ledger-tax">
+    <div class="card">
+        {% if years %}<nav class="periods">{% for label, url in years %}<a href="{{ url }}" {{ label == year or label == (tax_return.startsOn|date('Y') ~ '-' ~ tax_return.endsOn|date('Y')) ? 'aria-current="true"' }}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+        {% if figures.periods %}<nav class="periods" style="margin-top: .4rem">{% for label, parameters in figures.periods %}<a href="{{ crud ? admin_url(crud, 'taxReturn', admin_entity_id(book), {form: period.form}|merge(parameters)) : '#' }}" {{ (parameters.part ?? null) == tax_return.part and (parameters.from ?? null) == tax_return.startsOn|date('Y-m-d') ? 'aria-current="true"' }}>{{ label|trans }}</a>{% endfor %}</nav>{% endif %}
+        {% if forms %}<p style="margin: .6rem 0 0">{% for other in forms %}<a href="{{ other.url }}"><i class="fa-solid fa-file-invoice"></i> {{ other.name|trans }}</a>{{ not loop.last ? ' · ' }}{% endfor %}</p>{% endif %}
+        {% if form.filing %}<p style="margin: .6rem 0 0">{{ form.filing|trans }}</p>{% endif %}
+        {% if not figures.exact %}<p class="is-bad" style="margin: .4rem 0 0"><i class="fa-solid fa-triangle-exclamation"></i> {{ 'tax.worksheet.not_exact'|trans({wanted: form.wanted, edition: form.edition}) }}</p>{% endif %}
+        {% for warning in figures.warnings %}<p class="is-bad" style="margin: .4rem 0 0"><i class="fa-solid fa-triangle-exclamation"></i> {{ warning.key|trans(warning.params ?? {}) }}</p>{% endfor %}
+        <p style="margin: .4rem 0 0">{% if closed %}<i class="fa-solid fa-lock"></i> {{ 'tax.worksheet.closed'|trans({date: tax_return.closedAt|date('d/m/Y')}) }}{% else %}<i class="fa-solid fa-pen"></i> {{ 'tax.worksheet.open'|trans }}{% endif %}
+            · <a href="{{ pdf }}"><i class="fa-solid fa-file-pdf"></i> {{ 'tax.worksheet.pdf'|trans }}</a></p>
+    </div>
+
+    <form method="post" action="{{ adjust }}" class="card" style="overflow-x: auto; display: block">
+        <input type="hidden" name="_token" value="{{ csrf_token(adjust_token) }}">
+        {% for name, value in period %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        {% if not closed %}<p class="muted">{{ 'tax.worksheet.help'|trans }}</p>{% endif %}
+        {% for table, lines in figures.rows %}
+            {% set columns = [] %}{% for line in lines %}{% for column in line.columns %}{% if column not in columns %}{% set columns = columns|merge([column]) %}{% endif %}{% endfor %}{% endfor %}
+            <h3 id="{{ table }}">{{ (form.labels ~ '.table.' ~ table)|trans }}</h3>
+            <table class="sheet">
+                <thead><tr><th>{{ 'tax.worksheet.box'|trans }}</th><th></th>{% for column in columns %}<th class="num">{{ ('tax.column.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                {% for box, line in lines %}
+                    <tr class="{{ line.kind == 'formula' ? 'formula' }}">
+                        <td class="box">{{ box }}</td>
+                        <td>{{ line.key|trans }}{% if line.note %}<span class="src">{{ line.note|trans }}</span>{% endif %}</td>
+                        {% for column in columns %}
+                            <td class="num">
+                            {% set c = line.cells[column] ?? null %}
+                            {% if c %}
+                                {% if c.code != box %}<span class="muted">{{ c.code }}</span> {% endif %}
+                                {% if c.kind != 'formula' and not closed %}
+                                    <input name="overrides[{{ box }}][{{ column }}]" value="{{ c.overridden ? (c.unit == 'count' ? figures.overrides[box][column] : (figures.overrides[box][column] / 100)|number_format(2, ',', ' ')) }}" placeholder="{{ c.unit == 'count' ? euros[c.cell] : euros[c.cell]|number_format(0, ',', ' ') }}" inputmode="decimal" aria-label="{{ c.code }}">
+                                {% else %}
+                                    <span class="{{ c.overridden ? 'typed' }}">{{ tax.euros(euros[c.cell], c.unit) }}</span>
+                                {% endif %}
+                                {% if c.overridden %}<span class="src">{{ 'tax.worksheet.computed'|trans({amount: c.unit == 'count' ? c.computed : c.computed|ledger_money(book.currency)}) }}</span>{% endif %}
+                                {% if c.formula %}<span class="src">= {{ c.formula }}</span>{% elseif c.kind == 'typed' %}<span class="src">{{ 'tax.worksheet.typed'|trans }}</span>{% elseif c.kind == 'carried' and not c.sources %}<span class="src">{{ 'tax.worksheet.carried'|trans }}</span>{% endif %}
+                                {% for source in c.sources %}<span class="src">{% if ledger_route and source.account %}<a href="{{ path(ledger_route, {book: book.id, account: source.account, from: tax_return.startsOn|date('Y-m-d'), to: tax_return.endsOn|date('Y-m-d')}) }}">{{ source.label }}</a>{% else %}{{ source.label|trans }}{% endif %} {{ c.unit == 'count' ? source.amount : source.amount|ledger_money(book.currency) }}</span>{% endfor %}
+                                {% if not c.sources and c.prefixes and c.kind == 'books' %}<span class="src">{{ 'tax.worksheet.accounts'|trans({accounts: c.prefixes|join(', ')}) }}</span>{% endif %}
+                            {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endfor %}
+        {% if not closed %}
+        <div class="actions"><button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ 'tax.worksheet.save'|trans }}</button></div>
+        {% endif %}
+    </form>
+    <form method="post" action="{{ close }}" class="actions" style="margin: -.5rem 0 1rem">
+        <input type="hidden" name="_token" value="{{ csrf_token(close_token) }}">
+        {% for name, value in period %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        {% if closed %}
+            <button class="btn btn-secondary" name="do" value="reopen"><i class="fa-solid fa-lock-open"></i> {{ 'tax.worksheet.reopen'|trans }}</button>
+        {% else %}
+            <button class="btn btn-secondary" name="do" value="close" onclick="return confirm({{ 'tax.worksheet.close_confirm'|trans|json_encode }})"><i class="fa-solid fa-lock"></i> {{ 'tax.worksheet.close'|trans }}</button>
+        {% endif %}
+    </form>
+
+    {{ include('@Ledger/tax/_lists.html.twig') }}
+</div>
+{% endblock %}

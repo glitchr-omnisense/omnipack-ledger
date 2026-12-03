@@ -17,7 +17,8 @@ use Base\Ledger\Entity\Book;
  * A deadline of omnipack/company whose obligation a form is filed for (TaxFormInterface::obligations()) gets that
  * form's buttons on its page: its document (the name the form gives it), the return's page of the period, then the parts of the
  * worksheet the form links on their own (TaxFormInterface::sections()). The deadline's key says the obligation and
- * the period - "<register>|<code>|<period>", the period "2026-01-01/2026-12-31" or "2026" -; its SIREN (the site's
+ * the period - "<register>|<code>|<period>", the period "2026-01-01/2026-12-31" or "2026", the part the form gives
+ * the code (an instalment: TaxForms::partOf()) -; its SIREN (the site's
  * company's when it has none) says the book: the one carrying it, or whose owner the form knows by it
  * (TaxFormInterface::sirenOf()), among those the form applies to. No country here. Loaded only with omnipack/company.
  */
@@ -58,7 +59,7 @@ class TaxDeadlineDocuments implements DeadlineDocumentsInterface
                 ->setAction('taxReturn')
                 ->setEntityId($this->identifiers?->entityIdentifier($book) ?? $book->getId())
                 ->set('form', $form->key());
-            foreach ($key['period'] as $name => $value) {
+            foreach ($key['period'] + (null === ($part = TaxForms::partOf($form, $key['code'])) ? [] : ['part' => $part]) as $name => $value) {
                 $url = $url->set($name, $value);
             }
             $url = $url->generateUrl();

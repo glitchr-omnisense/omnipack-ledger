@@ -23,7 +23,11 @@ enum VatRegime: string
         return self::NONE !== $this && self::FRANCHISE !== $this;
     }
 
-    /** The return it files: CA3 (normal regime), CA12 (simplified), none otherwise. */
+    /**
+     * The return it files: CA3 (normal regime), CA12 (simplified), none otherwise.
+     *
+     * @deprecated since 3.1, removed in 4.0: the forms a book files are Tax\TaxForms::forBook()'s
+     */
     public function form(): ?string
     {
         return match ($this) {
@@ -48,6 +52,8 @@ enum VatRegime: string
      * The period a return is due for on $today: the month or the quarter
      * before (CA3), the calendar year before (CA12), null when nothing is
      * filed.
+     *
+     * @deprecated since 3.1, removed in 4.0: a CA12 follows the book's fiscal year, not the calendar year (Tax\France\VatAnnualReturn)
      *
      * @return array{0: \DateTimeImmutable, 1: \DateTimeImmutable}|null
      */

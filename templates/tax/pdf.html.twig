@@ -1,0 +1,34 @@
+{# The printable page of a return on a form built on Base\Ledger\Tax\FormEdition (?format=pdf: dompdf when installed): the same tables in euros, the amounts typed marked, the notes. #}
+<!doctype html>
+<html><head><meta charset="utf-8"><title>{{ document|trans({}, 'ledger') }}</title>
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 9pt; color: #222; }
+    h1 { font-size: 14pt; margin: 0 0 2mm; } h3 { font-size: 10pt; margin: 5mm 0 1mm; }
+    table.sheet { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; }
+    table.sheet td, table.sheet th { border-bottom: .2mm solid #e2e4e1; padding: 1mm; vertical-align: top; text-align: left; }
+    table.sheet td.num, table.sheet th.num { text-align: right; white-space: nowrap; }
+    tr.formula td { font-weight: bold; }
+    .warn { color: #d0312d; } .muted { color: #777; font-size: 8pt; } .eur { padding-left: 1.5pt; }
+</style></head>
+<body>
+{% trans_default_domain 'ledger' %}
+{% import '@Ledger/tax/_macros.html.twig' as tax %}
+{% set form = figures.form %}
+{% set euros = figures.euros %}
+<h1>{{ document|trans }} · {{ book.name }}</h1>
+<p>{{ 'tax.worksheet.subtitle'|trans({form: form.code, cerfa: form.cerfa ? '(cerfa ' ~ form.cerfa ~ ')' : '', edition: form.edition, from: tax_return.startsOn|date('d/m/Y'), to: tax_return.endsOn|date('d/m/Y'), part: tax_return.part ? '· ' ~ tax_return.part : ''}) }}</p>
+{% if not figures.exact %}<p class="warn">{{ 'tax.worksheet.not_exact'|trans({wanted: form.wanted, edition: form.edition}) }}</p>{% endif %}
+{% for warning in figures.warnings %}<p class="warn">{{ warning.key|trans(warning.params ?? {}) }}</p>{% endfor %}
+{% if figures.closed %}<p class="muted">{{ 'tax.worksheet.closed'|trans({date: tax_return.closedAt|date('d/m/Y')}) }}</p>{% endif %}
+{% for table, lines in figures.rows %}
+    <h3>{{ (form.labels ~ '.table.' ~ table)|trans }}</h3>
+    <table class="sheet">
+    {% for box, line in lines %}
+        <tr class="{{ line.kind == 'formula' ? 'formula' }}"><td>{{ box }}</td><td>{{ line.key|trans }}</td>
+        {% for column, c in line.cells %}<td class="num">{{ c.code != box ? c.code ~ ' ' }}{{ tax.euros(euros[c.cell], c.unit) }}{{ c.overridden ? ' *' }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </table>
+{% endfor %}
+{% if figures.overrides %}<p class="muted">* {{ 'tax.worksheet.typed_mark'|trans }}</p>{% endif %}
+{{ include('@Ledger/tax/_lists.html.twig') }}
+</body></html>

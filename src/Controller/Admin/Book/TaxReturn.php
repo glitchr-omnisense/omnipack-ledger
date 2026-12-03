@@ -7,6 +7,7 @@ use Base\Admin\Controller\AbstractCrudAction;
 use Base\Database\Repository\Repositories;
 use Base\Ledger\Controller\Admin\Crud\BookCrudController;
 use Base\Ledger\Entity\Book;
+use Base\Ledger\Entity\FiscalYear;
 use Base\Ledger\Entity\TaxReturn as TaxReturnRecord;
 use Base\Ledger\Security\Voter\LedgerVoter;
 use Base\Ledger\Tax\TaxFormInterface;
@@ -18,7 +19,8 @@ use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 
 /**
  * A book's return on one of the forms its owner files (Tax\TaxForms::forBook(); ?form=<key>, the first one by
- * default) for a period - ?year= (a calendar year, the last one by default) or ?from=&to=, and ?part= -, as a
+ * default) for a period - ?year= (a calendar year) or ?from=&to=, and ?part=; by default the book's last fiscal year
+ * ended (FiscalYear), the last calendar year for a book without fiscal years -, as a
  * worksheet to copy into the administration's form: the figures the form computes (Tax\TaxFormInterface), drawn
  * by its own template, with the amounts typed over a box (AdjustTaxReturn) and the close (CloseTaxReturn).
  * ?format=pdf: its printable page as a PDF (dompdf; the page itself without it). A book that files no form, or not
@@ -27,7 +29,7 @@ use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
  * The templates get: `figures` (what compute() returned), `tax_return` (the saved return or a new one), `book`,
  * `year` (the year the period closes in), `document` (the form's name), `ledger_route` (the general ledger's route,
  * null when the site has none), `review` (the bank review's address or null) and, on the worksheet, `years`
- * (year => address), `forms` (the book's other forms: name => address), `pdf`, `adjust`/`adjust_token`,
+ * (the book's fiscal years, or the calendar years: label => address), `forms` (the book's other forms: name => address), `pdf`, `adjust`/`adjust_token`,
  * `close`/`close_token`.
  */
 #[CrudAction('/{entityId}/tax-return', methods: ['GET'], crud: BookCrudController::class)]
@@ -64,6 +66,11 @@ final class TaxReturn extends AbstractCrudAction
 
         $current = (int) (new \DateTimeImmutable('today'))->format('Y');
         $years = range($current, max($current - 5, 1990));
+        // A book keeping fiscal years: they are the periods offered (label => address), else the calendar years.
+        $fiscal = [];
+        foreach (self::fiscalYears($book, $this->repositories(), new \DateTimeImmutable('today')) as $fiscalYear) {
+            $fiscal[(string) $fiscalYear] = $this->crudUrl('taxReturn', $book, ['form' => $form->key(), 'from' => $fiscalYear->getStart()->format('Y-m-d'), 'to' => $fiscalYear->getEnd()->format('Y-m-d')]);
+        }
         $forms = [];
         foreach ($this->forms->forBook($book) as $other) {
             if ($other !== $form) {
@@ -72,7 +79,7 @@ final class TaxReturn extends AbstractCrudAction
         }
 
         return $this->renderCrud($form->templates()['worksheet'], $parameters + [
-            'years' => array_combine($years, array_map(fn (int $y) => $this->crudUrl('taxReturn', $book, ['form' => $form->key(), 'year' => $y]), $years)),
+            'years' => $fiscal ?: array_combine($years, array_map(fn (int $y) => $this->crudUrl('taxReturn', $book, ['form' => $form->key(), 'year' => $y]), $years)),
             'forms' => $forms,
             'pdf' => $this->crudUrl('taxReturn', $book, ['form' => $form->key()] + $period + ['format' => 'pdf']),
             'adjust' => $this->crudUrl('adjustTaxReturn', $book),
@@ -116,6 +123,9 @@ final class TaxReturn extends AbstractCrudAction
                 throw new NotFoundHttpException('No such period.');
             }
             $return = new TaxReturnRecord($book, $form->key(), $from, $to, $part);
+        } elseif (!isset($parameters['year']) && null !== ($fiscal = self::lastFiscalYear($book, $repositories, $today))) {
+            // A book keeping fiscal years: its returns follow them, the last one ended by default.
+            $return = new TaxReturnRecord($book, $form->key(), $fiscal->getStart(), $fiscal->getEnd(), $part);
         } else {
             $year = filter_var($parameters['year'] ?? null, \FILTER_VALIDATE_INT) ?: (int) $today->format('Y') - 1;
             if ($year < 1990 || $year > (int) $today->format('Y')) {
@@ -143,6 +153,31 @@ final class TaxReturn extends AbstractCrudAction
         $period = $return->isCalendarYear() ? ['year' => $return->getYear()] : ['from' => $return->getStartsOn()->format('Y-m-d'), 'to' => $return->getEndsOn()->format('Y-m-d')];
 
         return $period + (null === $return->getPart() ? [] : ['part' => $return->getPart()]);
+    }
+
+    /**
+     * The book's fiscal years (FiscalYear), latest first, those started by $today; none for a book on calendar years.
+     *
+     * @return list<FiscalYear>
+     */
+    public static function fiscalYears(Book $book, Repositories $repositories, \DateTimeImmutable $today): array
+    {
+        $years = array_values(array_filter($repositories->of(FiscalYear::class)->findBy(['book' => $book]), static fn ($y) => $y instanceof FiscalYear && $y->getStart() <= $today));
+        usort($years, static fn (FiscalYear $a, FiscalYear $b) => $b->getStart() <=> $a->getStart());
+
+        return $years;
+    }
+
+    /** The book's last fiscal year ended before $today, null for a book without fiscal years (or none ended). */
+    private static function lastFiscalYear(Book $book, Repositories $repositories, \DateTimeImmutable $today): ?FiscalYear
+    {
+        foreach (self::fiscalYears($book, $repositories, $today) as $year) {
+            if ($year->getEnd() < $today) {
+                return $year;
+            }
+        }
+
+        return null;
     }
 
     /** The printable page as PDF bytes, null without dompdf (a suggest). */

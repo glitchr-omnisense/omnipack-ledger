@@ -13,6 +13,7 @@ use Base\Ledger\Report\GeneralLedger;
 use Base\Ledger\Report\IncomeStatement;
 use Base\Ledger\Report\OpenItems;
 use Base\Ledger\Report\TrialBalance;
+use Base\Ledger\Enum\VatRegime;
 use Base\Ledger\Report\VatReturn;
 use Base\Ledger\Repository\EntryLineRepository;
 use Base\Ledger\Repository\FiscalYearRepository;
@@ -159,17 +160,23 @@ class ReportController extends AbstractLedgerPageController
 
     /**
      * The VAT return over ?from=&to=, else the last period the book's regime
-     * declares (the month or the quarter before, the year before for the
-     * CA12), else the current fiscal year; ?format=csv downloads it.
+     * declares (the month or the quarter before, the last fiscal year ended
+     * for the annual return), else the current fiscal year; ?format=csv downloads it.
      */
     #[Route('/book/{book}/vat-return', name: 'ledger_admin_vat_return', requirements: ['book' => '\d+'], methods: ['GET'])]
     public function vatReturn(Request $request, int $book, VatReturn $vatReturn): Response
     {
         $ledger = $this->load(Book::class, $book);
         [$from, $to, $year] = $this->period($request, $ledger);
-        if (!$request->query->has('from') && !$request->query->has('to') && !$request->query->has('year')
-            && null !== ($last = $ledger->getVatRegime()->lastPeriod(new \DateTimeImmutable('today')))) {
-            [$from, $to] = $last;
+        if (!$request->query->has('from') && !$request->query->has('to') && !$request->query->has('year')) {
+            $today = new \DateTimeImmutable('today');
+            if (VatRegime::SIMPLIFIED === $ledger->getVatRegime()) {
+                // The annual return follows the fiscal year: the last one ended.
+                $last = $this->fiscalYears->current($ledger, $this->fiscalYears->current($ledger, $today)->getStart()->modify('-1 day'));
+                [$from, $to] = [$last->getStart(), $last->getEnd()];
+            } elseif (null !== ($last = $ledger->getVatRegime()->lastPeriod($today))) {
+                [$from, $to] = $last;
+            }
         }
         $report = $vatReturn->compute($ledger, $from, $to);
 

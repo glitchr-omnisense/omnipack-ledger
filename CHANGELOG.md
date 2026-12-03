@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+French company tax returns computed from the books (`Base\Ledger\Tax\France`), on the tax returns' seam of 3.0.
+
+- The forms' engine, country-neutral: `Tax\FormEdition` (an official form's edition as data: tables of boxes, cells,
+  formulas with a floor, the accounts feeding each cell, the latest edition standing for an unpublished one),
+  `Tax\TaxReturnFigures` (a return's figures: computed, typed, worked out, in euros as the forms take them, frozen at
+  the close), `Tax\AbstractTaxForm` (what such forms share: the close's snapshot, the amounts typed, the previous
+  return a carried amount comes from) and one worksheet for them all (`templates/tax/`: worksheet, PDF).
+- `config/charts/pcg.php`: the chart of a trading or services company at corporate tax (stocks, purchases, sales,
+  payroll, 444, 44581, 44574, 457, 28x per category, provisions, 63511, 6712, 695); VAT codes `VS20`/`VS10` for services
+  (VAT due on receipt, account 44574).
+- A return's period follows the book's fiscal years: the return's page offers them and opens the last one ended by
+  default (calendar years for a book without fiscal years); the VAT page of the simplified regime opens the last
+  fiscal year ended. An obligation's code may name the part of the period (`TaxFormInterface::obligations()` as
+  `code => part`, `TaxForms::partOf()`), which the deadline's button passes.
+- `Tax\France\Form3310CA3`: the 2026 CA3 numbering (A1, B2, E2, 08, 09, 9B, T6, 16-32). `Report\VatReturn`'s `boxes`
+  are numbered through it (they showed the older 01/03/05 and 13 for 2,1 %).
+- Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
+  `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
+
 ## 3.0.0 - 2026-12-03
 
 Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on

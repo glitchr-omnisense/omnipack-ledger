@@ -49,7 +49,7 @@ class VatReturnTest extends InMemoryLedger
         return (new VatReturn($this->lineRepository()))->compute($this->book, new \DateTimeImmutable('2026-10-01'), new \DateTimeImmutable('2026-10-31'));
     }
 
-    public function testTheCa3Boxes(): void
+    public function testTheCa3BoxesOfThe2026Form(): void
     {
         $report = $this->october();
         $boxes = array_column($report['boxes'], null, 'box');
@@ -57,7 +57,7 @@ class VatReturnTest extends InMemoryLedger
         self::assertTrue($report['liable']);
         self::assertSame('CA3', $report['form']);
         self::assertSame(['sales' => 120000, 'acquisitions' => 50000, 'exempt' => 5000], $report['operations']);
-        self::assertSame(110000 + 10000, $boxes['01']['base'], 'sales before tax: 1 100,00 at 20 % less the credit note, 100,00 at 10 %');
+        self::assertSame(110000 + 10000, $boxes['A1']['base'], 'sales before tax: 1 100,00 at 20 % less the credit note, 100,00 at 10 %');
         self::assertSame(['base' => 160000, 'amount' => 32000], ['base' => $boxes['08']['base'], 'amount' => $boxes['08']['amount']], '20 %: the sales less the credit note, and the acquisition');
         self::assertSame(['base' => 10000, 'amount' => 1000], ['base' => $boxes['9B']['base'], 'amount' => $boxes['9B']['amount']]);
         self::assertSame(33000, $boxes['16']['amount'], 'gross VAT');
@@ -68,6 +68,9 @@ class VatReturnTest extends InMemoryLedger
         self::assertSame(3000, $boxes['25']['amount'], 'a credit: more deducted than due');
         self::assertSame(0, $boxes['28']['amount']);
         self::assertSame(['08', '9B'], array_column($report['rates'], 'box'));
+        self::assertSame(['A1', 'B2', 'E2', '08', '9B', '16', '17', '19', '20', '23', '25', 'TD', '28'], array_column($report['boxes'], 'box'), 'the 2026 CA3 numbering (deprecated key)');
+        self::assertSame(50000, $boxes['B2']['base'], 'intra-EU acquisitions');
+        self::assertSame(5000, $boxes['E2']['base'], 'exempt');
     }
 
     public function testTheCa12TotalsAndTheNetDue(): void

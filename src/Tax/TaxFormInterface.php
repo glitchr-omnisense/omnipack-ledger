@@ -25,9 +25,10 @@ interface TaxFormInterface
 
     /**
      * The obligations of a register of deadlines this form is filed for, by their code in the register: the deadline
-     * "<register>|<code>|<period>" gets the form's buttons (TaxDeadlineDocuments).
+     * "<register>|<code>|<period>" gets the form's buttons (TaxDeadlineDocuments). A code may name the part of the
+     * period its return is (code => part: "fr.is.instalment.2" => "2"), which the return's page then gets.
      *
-     * @return list<string>
+     * @return array<int|string, string> the codes, or code => part
      */
     public function obligations(): array;
 

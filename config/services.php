@@ -45,6 +45,9 @@ return function (ContainerConfigurator $configurator) {
             $src.'/Admin/',
             $src.'/Omnibill/',
             $src.'/LedgerBundle.php',
+            // The forms' data (an edition of an official form) and a return's figures are values, not services.
+            $src.'/Tax/TaxReturnFigures.php',
+            $src.'/Tax/France/Form*.php',
             // A tax return's buttons on its deadline: omnipack/company's documents of a deadline.
             ...(interface_exists('Base\\Company\\Deadline\\DeadlineDocumentsInterface') ? [] : [$src.'/Tax/TaxDeadlineDocuments.php']),
         ]);
