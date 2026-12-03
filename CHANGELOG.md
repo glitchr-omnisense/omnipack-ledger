@@ -22,6 +22,9 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
   part the instalment) on `Tax\France\Form2571`: A01/A02 from the reference year's 2065 (line 370, brought to twelve
   months; the year before the last for the first instalment), the 42 500 € threshold, A05 regularising the first
   instalment on the second, the 3 000 € dispense; typed the first year.
+- `Tax\France\VatInstalment` (`fr.3514`, « Acompte de TVA (3514) », obligations `fr.vat.ca12.instalment.07|12`) on
+  `Tax\France\Form3514` (the 2015 edition, the latest): line 01 is 55 % / 40 % of line 57 of the last annual return
+  closed, line 02 its credit imputed (line 52); typed the first year; the 1 000 € dispense.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 

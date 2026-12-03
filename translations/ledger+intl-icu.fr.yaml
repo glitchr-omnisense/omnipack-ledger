@@ -695,3 +695,22 @@ tax:
         regularisation: "Régularisation du 1er acompte (A05) à saisir : le 1er acompte de l'exercice n'est pas clôturé ici."
       warning:
         dispense: "L'impôt de l'exercice de référence ({tax} €) n'excède pas 3 000 € : aucun acompte n'est dû."
+    3514:
+      table:
+        instalment: "Cadre 1 - Acompte attendu, modulé ou suspendu"
+        refund: "Cadre 2 - Remboursement de TVA sur investissements"
+      "01": "Montant de l'acompte attendu ou modulé"
+      "02": "Montant du crédit ou de l'excédent de TVA figurant sur la précédente déclaration CA12 / CA12E, à déduire"
+      "03": "Montant total de la TVA à payer à la place de l'acompte de TVA (ligne 01 – ligne 02)"
+      "04": "Suspension de l'acompte restant à courir demandée (1 : oui)"
+      "05": "TVA collectée du semestre"
+      "06": "TVA déductible du semestre"
+      "07": "Crédit (ligne 06 – ligne 05)"
+      "08": "Remboursement demandé (supérieur à 760 €, formulaire 3519)"
+      document: "Acompte de TVA (3514)"
+      note:
+        edition: "Le 3514-SD de juin 2015 est le dernier publié ; l'écran de paiement en ligne de l'espace professionnel peut présenter ces lignes autrement (non vérifié)."
+        typed: "Aucune déclaration annuelle (CA12E) clôturée ici pour l'exercice précédent : ligne 01 à saisir ({share} % de sa ligne 57)."
+        base: "Ligne 57 de la dernière CA12E : {base} € ; acompte attendu : {share} %. Une modulation ou une suspension se saisit."
+      warning:
+        dispense: "La ligne 57 de la dernière CA12E est inférieure à 1 000 € : aucun acompte n'est dû (dispense de paiement)."
