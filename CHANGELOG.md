@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 - 2026-12-03
 
 French company tax returns computed from the books (`Base\Ledger\Tax\France`), on the tax returns' seam of 3.0.
 
