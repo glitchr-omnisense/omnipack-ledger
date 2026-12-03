@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\Enum\VatRegime;
@@ -22,6 +23,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * Applies to a book of the normal regime - and to one of the simplified regime from 1 January 2027, the reform
  * moving it to quarterly CA3s after its last annual return (the register's deadlines say from which quarter).
  */
+#[AsTaggedItem(priority: 80)]
 class VatPeriodicReturn extends AbstractTaxForm
 {
     public const KEY = 'fr.3310-ca3';

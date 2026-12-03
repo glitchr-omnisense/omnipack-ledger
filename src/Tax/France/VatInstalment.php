@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\Enum\VatRegime;
@@ -20,6 +21,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * Applies to a book of the simplified regime - and to one moved to the normal regime by the reform of 1 January
  * 2027 until the last instalment it may still owe (July 2027).
  */
+#[AsTaggedItem(priority: 90)]
 class VatInstalment extends AbstractTaxForm
 {
     public const KEY = 'fr.3514';

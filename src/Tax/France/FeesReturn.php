@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\EntryLine;
 use Base\Ledger\Entity\TaxReturn;
@@ -19,6 +20,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  *
  * Applies to a book carrying a SIREN whose chart has fees accounts (622).
  */
+#[AsTaggedItem(priority: 30)]
 class FeesReturn extends AbstractTaxForm
 {
     public const KEY = 'fr.das2';

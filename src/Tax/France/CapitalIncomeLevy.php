@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\Tax\AbstractTaxForm;
@@ -15,6 +16,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * beneficiary listed. All are taken as paid to individuals: those paid to a company are taken out by typing the
  * bases. Applies to a book of a company at corporate tax (its chart holds 444) that has 457.
  */
+#[AsTaggedItem(priority: 20)]
 class CapitalIncomeLevy extends AbstractTaxForm
 {
     public const KEY = 'fr.2777';

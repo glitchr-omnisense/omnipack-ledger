@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\Tax\AbstractTaxForm;
@@ -14,6 +15,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * debits of 457) by beneficiary - AY, BN and the prélèvement BP each -, their totals in the boxes. The beneficiaries'
  * identities are filled in on the form. Applies to a book of a company at corporate tax (444) that has 457.
  */
+#[AsTaggedItem(priority: 10)]
 class CapitalIncomeReturn extends AbstractTaxForm
 {
     public const KEY = 'fr.2561';

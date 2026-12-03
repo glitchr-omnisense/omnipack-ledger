@@ -2,6 +2,7 @@
 
 namespace Base\Ledger\Tax\France;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Base\Ledger\Entity\Book;
 use Base\Ledger\Entity\TaxReturn;
 use Base\Ledger\Report\VatReturn;
@@ -29,6 +30,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  *
  * Applies to a book of a company at corporate tax: its chart holds 444 (the pcg chart).
  */
+#[AsTaggedItem(priority: 60)]
 class CorporateTaxReturn extends AbstractTaxForm
 {
     public const KEY = 'fr.2065';
