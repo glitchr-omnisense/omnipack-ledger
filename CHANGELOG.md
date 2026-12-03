@@ -45,6 +45,10 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
   `Form3310CA3`: A1, B2, E2, the rates, 17, 19, 20 (the services' VAT on receipt), 22 from the previous CA3's 27 (the
   first after the simplified regime: the last CA12E's 51, not verified); applies to the normal regime and to the
   simplified one from 1 January 2027.
+- The lists: `Tax\France\FeesReturn` (`fr.das2` on `FormDAS2`: fees, commissions, brokerage above 2 400 € a
+  beneficiary), `Tax\France\CapitalIncomeLevy` (`fr.2777` on `Form2777`: the month's dividends, 12,8 % and the social
+  levies), `Tax\France\CapitalIncomeReturn` (`fr.2561` on `Form2561`: the year's dividends by beneficiary).
+- Migrations: none - the returns use `ledger_tax_return` (3.0); no column added.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 

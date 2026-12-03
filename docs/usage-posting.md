@@ -128,6 +128,7 @@ A chart file returns:
 
 ```php
 use Base\Ledger\Enum\AccountType as T;
+use Base\Ledger\Enum\TaxKind as K;
 
 return [
     'accounts' => [
@@ -139,8 +140,25 @@ return [
         'BQ' => 'Banque',
         // code => label
     ],
+    'taxes' => [
+        'V20' => ['TVA collectée 20 %', 2000, K::COLLECTED, '44571', null],
+        // code => [label, rate in basis points, kind, account, a reverse charge's deductible account]
+    ],
 ];
 ```
+
+The bundle has two charts:
+
+| Chart | For | |
+|---|---|---|
+| `sci` (default) | a French real-estate SCI | rents, property costs, loans, associates' current accounts; VAT codes unused by default |
+| `pcg` | a French trading or services company at corporate tax (SARL, SAS) | capital and reserves, fixed assets and their depreciation per category (as 2033-C reads them), stocks (31, 37) and their variation (6031, 6037), customers, suppliers, payroll (421, 431, 641, 645), the State (444 corporate tax, 44567 the VAT credit carried, 44574 the VAT on services awaiting payment, 44581 the simplified regime's VAT instalments), dividends to pay (457), purchases (601-607), fees (6221, 6222, 6226: the DAS2's), CFE (63511), penalties (6712), sales (701-709), provisions (15, 29-59, 68x, 78x), corporate tax (695) |
+
+`pcg`'s VAT codes: `V20`, `V10`, `V55` for goods (VAT due on delivery, 44571), `VS20` and `VS10` for services (VAT
+due on receipt: the line goes to 44574, and the French returns count it the period the customer's invoice is
+settled - see [Tax returns](usage-tax-returns.md)), `A20`/`A10`/`A55` deductible, `I20` on fixed assets, `EXO`,
+`AIC20` an intra-EU acquisition (reverse charge). A book seeded with `pcg` holds 444: the corporate tax forms apply to
+it, not to an SCI seeded with `sci`.
 
 `Chart` reads the bundle's `config/charts/` unless built with another `$chartsDir`
 (a service definition argument).

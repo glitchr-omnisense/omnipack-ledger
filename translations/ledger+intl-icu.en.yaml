@@ -663,6 +663,7 @@ tax:
       results: "Filed online: professional space › Déclarer › Résultat IS/RSI (EFI), or sent by your accountant (EDI-TDFC)."
       payment: "Filed and paid online: professional space › Payer › Impôt sur les sociétés."
       list: "Filed online (professional space) or by your accountant (EDI)."
+      levy: "Filed and paid online within fifteen days after the month of the payment: professional space."
     2571:
       table:
         help: "Aide au calcul d'acompte"
@@ -1044,3 +1045,36 @@ tax:
         open: "The year's 2065 is not closed: the bases come from the entries as they stand, to review once the 2065 is settled."
         instalments: "No instalment statement 2571 of the year closed here: the payments are read on the debit of 444 over the year and the three months after it, to check."
         credits: "Tax credits and reductions (II-A to II-C) are typed; the contributions (CSB, CRL, CES, CTM) are not carried."
+    das2:
+      document: "DAS2"
+      list: "Beneficiaries (nature: amount)"
+      note:
+        paid: "Sums charged in the year (accounts 6221, 6222, 6224, 6226); the DAS2 declares the sums paid: to check for an invoice paid in another year. The beneficiaries' identities (SIRET, address) on the form."
+        below: "{count} beneficiary(ies) at €2,400 or less over the year: not declared."
+      table:
+        summary: "DAS2 - Honoraires, commissions, courtages versés (bénéficiaires au-dessus de 2 400 € par an)"
+      beneficiaries: "Nombre de bénéficiaires déclarés"
+      total: "Total des sommes déclarées"
+    2777:
+      document: "Return 2777"
+      list: "Dividends paid in the month, by beneficiary"
+      note:
+        individuals: "The dividends paid (debits of 457) all count as paid to individuals: type the bases without those paid to a company."
+        rates: "Social levies: CSG 10.6 % (from 1 January 2026), prélèvement de solidarité 7.5 %, CRDS 0.5 % (rate not printed); the total rate on dividends (17.2 % or 18.6 %) is not verified."
+      table:
+        levies: "Prélèvement sur les revenus distribués et prélèvements sociaux"
+      EA: "Revenus distribués - prélèvement à 12,8 %"
+      QI: "Contribution sociale généralisée (taux applicable depuis le 01-01-2026 : 10,6 %)"
+      QH: "Prélèvement de solidarité (7,5 %)"
+      AAC: "Revenus distribués entrant dans le champ de l'article 117 quater du CGI (CRDS 0,5 %)"
+      total: "Total à payer"
+    2561:
+      document: "Return 2561 (IFU)"
+      list: "Beneficiaries: income distributed (AY, BN) and prélèvement (BP)"
+      note:
+        identities: "Each beneficiary's identity (birth date and place, address): on the form, from the associates' register. Deadline and channel not verified."
+      table:
+        totals: "IFU - Totaux des bénéficiaires"
+      AY: "Revenus distribués éligibles à l'abattement de 40 % (2DC)"
+      BN: "Base du prélèvement (2EE)"
+      BP: "Montant du prélèvement"

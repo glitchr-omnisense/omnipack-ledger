@@ -66,6 +66,36 @@ final class TaxDeadlineDocumentsTest extends TestCase
         self::assertSame([], $documents->documents((clone $deadline)->setSiren(null)), 'no SIREN and no site company');
     }
 
+    /** A French instalment's key: its form, its fiscal year and its part (the code's). */
+    public function testTheFrenchKeysPart(): void
+    {
+        $book = $this->withId((new Book('SARL Exemple', '987654321'))->setVatRegime(\Base\Ledger\Enum\VatRegime::SIMPLIFIED), 1);
+        $repositories = $this->createStub(Repositories::class);
+        $repositories->method('of')->willReturnCallback(function (string $class) use ($book) {
+            $entities = $this->createStub(Entities::class);
+            $entities->method('findBy')->willReturn(match ($class) {
+                Book::class => [$book],
+                \Base\Ledger\Entity\Account::class => [new \Base\Ledger\Entity\Account($book, '444', 'IS')],
+                default => [],
+            });
+
+            return $entities;
+        });
+        $forms = [];
+        foreach ([\Base\Ledger\Tax\France\CorporateTaxInstalment::class, \Base\Ledger\Tax\France\VatInstalment::class, \Base\Ledger\Tax\France\CorporateTaxReturn::class] as $class) {
+            $forms[] = new $class($repositories);
+        }
+        $asked = [];
+        $documents = new TaxDeadlineDocuments(new TaxForms($forms), $repositories, $this->urls($asked));
+        $instalment = (new Deadline('Acompte IS', new \DateTimeImmutable('2027-03-15'), '987654321'))->setObligationKey('france|fr.is.instalment.2|2026-09-01/2027-08-31');
+        self::assertSame('/admin/books/1/tax-return?form=fr.2571&from=2026-09-01&to=2027-08-31&part=2', $documents->documents($instalment)[0]->url);
+        $vat = (clone $instalment)->setObligationKey('france|fr.vat.ca12.instalment.07|2026-09-01/2027-08-31');
+        self::assertSame('/admin/books/1/tax-return?form=fr.3514&from=2026-09-01&to=2027-08-31&part=07', $documents->documents($vat)[0]->url);
+        $results = (clone $instalment)->setObligationKey('france|fr.2065|2026-09-01/2027-08-31');
+        self::assertSame('/admin/books/1/tax-return?form=fr.2065&from=2026-09-01&to=2027-08-31', $documents->documents($results)[0]->url);
+        self::assertFalse($documents->supports((clone $instalment)->setObligationKey('france|fr.cfe|2027')), 'no form for it: no button');
+    }
+
     /** @param list<Book> $books */
     private function repositories(array $books): Repositories
     {

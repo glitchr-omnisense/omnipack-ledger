@@ -663,6 +663,7 @@ tax:
       results: "À télédéclarer : espace professionnel › Déclarer › Résultat IS/RSI (EFI), ou transmis par votre expert-comptable (EDI-TDFC)."
       payment: "À télédéclarer et télépayer : espace professionnel › Payer › Impôt sur les sociétés."
       list: "À déposer en ligne (espace professionnel) ou par votre expert-comptable (EDI)."
+      levy: "À télédéclarer et télépayer dans les quinze jours suivant le mois du paiement : espace professionnel."
     2571:
       table:
         help: "Aide au calcul d'acompte"
@@ -1044,3 +1045,36 @@ tax:
         open: "La déclaration 2065 de l'exercice n'est pas clôturée : bases tirées des écritures telles qu'elles sont, à revoir une fois la 2065 arrêtée."
         instalments: "Aucun relevé d'acompte 2571 de l'exercice clôturé ici : versements lus au débit du compte 444 sur l'exercice et les trois mois suivants, à vérifier."
         credits: "Crédits et réductions d'impôt (II-A à II-C) à saisir ; contributions (CSB, CRL, CES, CTM) non reprises."
+    das2:
+      document: "DAS2"
+      list: "Bénéficiaires (nature : montant)"
+      note:
+        paid: "Sommes comptabilisées dans l'année (comptes 6221, 6222, 6224, 6226) ; la DAS2 déclare les sommes payées : à vérifier pour une facture réglée une autre année. Identité des bénéficiaires (SIRET, adresse) sur le formulaire."
+        below: "{count} bénéficiaire(s) à 2 400 € ou moins sur l'année : non déclarés."
+      table:
+        summary: "DAS2 - Honoraires, commissions, courtages versés (bénéficiaires au-dessus de 2 400 € par an)"
+      beneficiaries: "Nombre de bénéficiaires déclarés"
+      total: "Total des sommes déclarées"
+    2777:
+      document: "Déclaration 2777"
+      list: "Dividendes payés dans le mois, par bénéficiaire"
+      note:
+        individuals: "Les dividendes payés (débits du compte 457) sont tous comptés comme versés à des personnes physiques : saisir les bases sans ceux versés à une société."
+        rates: "Prélèvements sociaux : CSG 10,6 % (depuis le 1er janvier 2026), prélèvement de solidarité 7,5 %, CRDS 0,5 % (taux non imprimé) ; le taux global applicable aux dividendes (17,2 % ou 18,6 %) n'est pas vérifié."
+      table:
+        levies: "Prélèvement sur les revenus distribués et prélèvements sociaux"
+      EA: "Revenus distribués - prélèvement à 12,8 %"
+      QI: "Contribution sociale généralisée (taux applicable depuis le 01-01-2026 : 10,6 %)"
+      QH: "Prélèvement de solidarité (7,5 %)"
+      AAC: "Revenus distribués entrant dans le champ de l'article 117 quater du CGI (CRDS 0,5 %)"
+      total: "Total à payer"
+    2561:
+      document: "Déclaration 2561 (IFU)"
+      list: "Bénéficiaires : revenus distribués (AY, BN) et prélèvement (BP)"
+      note:
+        identities: "Identité de chaque bénéficiaire (date et lieu de naissance, adresse) : sur le formulaire, d'après le registre des associés. Date limite et mode de dépôt non vérifiés."
+      table:
+        totals: "IFU - Totaux des bénéficiaires"
+      AY: "Revenus distribués éligibles à l'abattement de 40 % (2DC)"
+      BN: "Base du prélèvement (2EE)"
+      BP: "Montant du prélèvement"
