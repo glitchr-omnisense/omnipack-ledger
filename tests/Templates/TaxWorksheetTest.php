@@ -85,4 +85,21 @@ class TaxWorksheetTest extends TestCase
         self::assertStringContainsString('Comptes non reportés', $html);
         self::assertStringContainsString('277&nbsp;<span class="eur">€</span>', $pdf, '500 - 100 - 123 = 277 € due');
     }
+
+    /** Every French form drawn, each label and title translated (no key left in the page). */
+    public function testEveryFrenchFormIsDrawn(): void
+    {
+        $book = new Book('SARL Exemple');
+        (new \ReflectionProperty($book, 'id'))->setValue($book, 1);
+        foreach (glob(\dirname(__DIR__, 2).'/src/Tax/France/Form*.php') as $file) {
+            $class = 'Base\\Ledger\\Tax\\France\\'.basename($file, '.php');
+            if ('Form2033' === basename($file, '.php')) {
+                continue; // drawn within the 2065
+            }
+            $form = $class::of(max($class::known()));
+            $return = new TaxReturn($book, 'fr.x', new \DateTimeImmutable('2026-09-01'), new \DateTimeImmutable('2027-08-31'));
+            [$html, $pdf] = $this->render(new TaxReturnFigures($form, $return), 'tax.worksheet.pdf');
+            self::assertDoesNotMatchRegularExpression('/tax\.(fr|column|worksheet)\./', $html.$pdf, $class.': a label not translated');
+        }
+    }
 }

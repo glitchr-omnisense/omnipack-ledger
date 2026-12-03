@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * A corporate tax instalment of a fiscal year (2571-SD, « Relevé d'acompte 2571 »), the return's period being the
  * fiscal year and its part the instalment (1 to 4, as the register's fr.is.instalment.N):
  *
- * - the bases A01/A02 are the taxable result (2033-B line 370) of the reference year - the last year closed, the
+ * - the bases A01/A02 are the taxable result (2033-B line 370, cell B370) of the reference year - the last year closed, the
  *   one before it for the first instalment [2571-sd_5289 p.2] - brought to twelve months, from the 2065 return
  *   closed for it (CorporateTaxReturn); without one, typed (the first year);
  * - A02 takes the first 42 500 € at 3,75 % (the reduced rate assumed: a note says when it is not), A01 the rest at
@@ -27,7 +27,7 @@ class CorporateTaxInstalment extends AbstractTaxForm
 {
     public const KEY = 'fr.2571';
 
-    /** The return whose taxable result (2033-B line 370) the instalments are based on: CorporateTaxReturn's. */
+    /** The return whose taxable result (2033-B line 370, cell B370) the instalments are based on: CorporateTaxReturn's. */
     public const RESULTS = 'fr.2065';
 
     public function key(): string
@@ -88,7 +88,7 @@ class CorporateTaxInstalment extends AbstractTaxForm
         // The reference year: the last closed, the one before it for the first instalment.
         $last = $this->previous($book, self::RESULTS, $start);
         $reference = 1 === $part ? (null === $last ? null : $this->previous($book, self::RESULTS, $last->getStartsOn())) : $last;
-        $result = self::filed($reference, '370');
+        $result = self::filed($reference, 'B370');
         if (null === $reference || null === $result) {
             $notes[] = self::note('tax.fr.2571.note.typed');
         } else {
@@ -108,7 +108,7 @@ class CorporateTaxInstalment extends AbstractTaxForm
         }
 
         // The second instalment regularises the first: the last year's base less what the first one filed.
-        if (2 === $part && null !== $last && null !== ($lastResult = self::filed($last, '370'))) {
+        if (2 === $part && null !== $last && null !== ($lastResult = self::filed($last, 'B370'))) {
             $first = null;
             foreach ($this->repositories->of(TaxReturn::class)->findBy(['book' => $book, 'form' => self::KEY]) as $saved) {
                 if ($saved instanceof TaxReturn && $saved->isClosed() && '1' === $saved->getPart() && $saved->getStartsOn()->format('Y-m-d') === $start->format('Y-m-d')) {

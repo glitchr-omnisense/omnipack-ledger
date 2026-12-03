@@ -31,6 +31,13 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
   the VAT lines on 44574 count in the year their invoice is settled (the customer's line lettered with its payment,
   on the latest date of the lettered lines); those not settled at the closing are listed
   (`AbstractTaxForm::vatRows()`).
+- `Tax\France\CorporateTaxReturn` (`fr.2065`, « CERFA 2065 et liasse 2033 », obligation `fr.2065`) on
+  `Tax\France\Form2065` (cadre C, 2065 bis G and J) carrying `Tax\France\Form2033` (2033-A to G, 2026; boxes named by
+  table and code, "B310", "E310"): the balance sheet at the closing, the income statement and the fiscal result
+  (243, 324, 352-372), the fixed assets, depreciation and provisions' movements per category, the VAT (374, 378), the
+  deficits carried from the previous return (982, 360, 870), the value added, the part taxed at 15 %; the fiscal
+  adjustments, disposals, staff, holders and subsidiaries typed. The PCG mapping is ours: the worksheet says it is
+  to be reviewed by an accountant.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 

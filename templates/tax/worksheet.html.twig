@@ -57,13 +57,14 @@
                 <tbody>
                 {% for box, line in lines %}
                     <tr class="{{ line.kind == 'formula' ? 'formula' }}">
-                        <td class="box">{{ box }}</td>
+                        {% set first = line.cells|first %}
+                        <td class="box">{{ first.code }}</td>
                         <td>{{ line.key|trans }}{% if line.note %}<span class="src">{{ line.note|trans }}</span>{% endif %}</td>
                         {% for column in columns %}
                             <td class="num">
                             {% set c = line.cells[column] ?? null %}
                             {% if c %}
-                                {% if c.code != box %}<span class="muted">{{ c.code }}</span> {% endif %}
+                                {% if c.code != first.code and c.code != '' %}<span class="muted">{{ c.code }}</span> {% endif %}
                                 {% if c.kind != 'formula' and not closed %}
                                     <input name="overrides[{{ box }}][{{ column }}]" value="{{ c.overridden ? (c.unit == 'count' ? figures.overrides[box][column] : (figures.overrides[box][column] / 100)|number_format(2, ',', ' ')) }}" placeholder="{{ c.unit == 'count' ? euros[c.cell] : euros[c.cell]|number_format(0, ',', ' ') }}" inputmode="decimal" aria-label="{{ c.code }}">
                                 {% else %}

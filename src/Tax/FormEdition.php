@@ -22,7 +22,7 @@ namespace Base\Ledger\Tax;
  * terms of a one-column box) or formulas (column => terms), floor (default none), side ("debit": debit minus credit,
  * the default; "credit": credit minus debit; or column => side), unit ("eur", the default, in cents; "count": a
  * number as it is), codes (column => the code printed in that cell when it is not the box's), note (a translation
- * key shown under the line).
+ * key shown under the line), key (its label's translation key when not "<labels()>.<box>").
  */
 abstract class FormEdition
 {
@@ -101,7 +101,7 @@ abstract class FormEdition
                 $columns = $line['columns'] ?? [self::AMOUNT];
                 $columns = \is_string($columns) ? explode(',', $columns) : $columns;
                 $tables[(string) $table][$box] = [
-                    'box' => $box, 'table' => (string) $table, 'key' => $this->labels().'.'.$box,
+                    'box' => $box, 'table' => (string) $table, 'key' => $line['key'] ?? $this->labels().'.'.$box,
                     'columns' => array_values($columns), 'codes' => $line['codes'] ?? [], 'unit' => $line['unit'] ?? 'eur',
                     'kind' => isset($line['formula']) ? self::FORMULA : ($line['kind'] ?? self::BOOKS), 'note' => $line['note'] ?? null,
                 ];

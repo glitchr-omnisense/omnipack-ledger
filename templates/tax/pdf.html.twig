@@ -24,8 +24,8 @@
     <h3>{{ (form.labels ~ '.table.' ~ table)|trans }}</h3>
     <table class="sheet">
     {% for box, line in lines %}
-        <tr class="{{ line.kind == 'formula' ? 'formula' }}"><td>{{ box }}</td><td>{{ line.key|trans }}</td>
-        {% for column, c in line.cells %}<td class="num">{{ c.code != box ? c.code ~ ' ' }}{{ tax.euros(euros[c.cell], c.unit) }}{{ c.overridden ? ' *' }}</td>{% endfor %}</tr>
+        {% set first = line.cells|first %}<tr class="{{ line.kind == 'formula' ? 'formula' }}"><td>{{ first.code }}</td><td>{{ line.key|trans }}</td>
+        {% for column, c in line.cells %}<td class="num">{{ c.code != first.code and c.code != '' ? c.code ~ ' ' }}{{ tax.euros(euros[c.cell], c.unit) }}{{ c.overridden ? ' *' }}</td>{% endfor %}</tr>
     {% endfor %}
     </table>
 {% endfor %}

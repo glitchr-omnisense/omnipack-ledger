@@ -36,8 +36,8 @@ final class CorporateTaxInstalmentTest extends FrenchBooks
     public function testTheBasesAndTheThreshold(): void
     {
         // 2024/25: 30 000 €; 2025/26: 100 000 €.
-        $this->closed('fr.2065', '2024-09-01', '2025-08-31', ['370' => 3000000]);
-        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['370' => 10000000]);
+        $this->closed('fr.2065', '2024-09-01', '2025-08-31', ['B370' => 3000000]);
+        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['B370' => 10000000]);
 
         $first = $this->form()->compute($this->instalment('1'));
         self::assertSame(0, $first->computedAmount('A01', 'base'), 'the first instalment on 2024/25: all within 42 500 €');
@@ -54,8 +54,8 @@ final class CorporateTaxInstalmentTest extends FrenchBooks
 
     public function testTheSecondRegularisesTheFirst(): void
     {
-        $this->closed('fr.2065', '2024-09-01', '2025-08-31', ['370' => 3000000]);
-        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['370' => 10000000]);
+        $this->closed('fr.2065', '2024-09-01', '2025-08-31', ['B370' => 3000000]);
+        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['B370' => 10000000]);
         $this->closed('fr.2571', '2026-09-01', '2027-08-31', ['A04' => 112500], '1');
 
         $second = $this->form()->compute($this->instalment('2'));
@@ -65,8 +65,8 @@ final class CorporateTaxInstalmentTest extends FrenchBooks
 
     public function testAShortYearAndTheDispense(): void
     {
-        $this->closed('fr.2065', '2025-01-01', '2025-08-31', ['370' => 1200000]); // 8 months
-        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['370' => 1000000]);
+        $this->closed('fr.2065', '2025-01-01', '2025-08-31', ['B370' => 1200000]); // 8 months
+        $this->closed('fr.2065', '2025-09-01', '2026-08-31', ['B370' => 1000000]);
         $figures = $this->form()->compute($this->instalment('1'));
         self::assertSame(1800000, $figures->computedAmount('A02', 'base'), '12 000 € over 8 months: 18 000 € a year');
         self::assertSame('tax.fr.2571.warning.dispense', $figures->warnings[0]['key'], '2 700 € of tax: no instalment');
