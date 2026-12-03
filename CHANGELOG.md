@@ -18,6 +18,10 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
   `code => part`, `TaxForms::partOf()`), which the deadline's button passes.
 - `Tax\France\Form3310CA3`: the 2026 CA3 numbering (A1, B2, E2, 08, 09, 9B, T6, 16-32). `Report\VatReturn`'s `boxes`
   are numbered through it (they showed the older 01/03/05 and 13 for 2,1 %).
+- `Tax\France\CorporateTaxInstalment` (`fr.2571`, « Relevé d'acompte 2571 », obligations `fr.is.instalment.1..4`, the
+  part the instalment) on `Tax\France\Form2571`: A01/A02 from the reference year's 2065 (line 370, brought to twelve
+  months; the year before the last for the first instalment), the 42 500 € threshold, A05 regularising the first
+  instalment on the second, the 3 000 € dispense; typed the first year.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 
