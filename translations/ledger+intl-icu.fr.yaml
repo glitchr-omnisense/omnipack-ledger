@@ -654,6 +654,10 @@ tax:
       Z5: "Total de l'accise sur les énergies dû par les consommateurs"
       AB: "Total à payer acquitté par la société tête de groupe (3310-CA3G)"
       "32": "Total à payer (lignes 28 + 29 + Z5 – AB)"
+      document: "CERFA 3310-CA3"
+      note:
+        left: "À saisir : annexe 3310-A (ligne 29), accise sur les énergies, remboursement de crédit (ligne 26), opérations des DOM, de Corse, des produits pétroliers et des importations."
+        after_ca12: "Première CA3 après le régime simplifié : la ligne 22 reprend le crédit à reporter (ligne 51) de la dernière CA12E - non vérifié, à confirmer."
     filing:
       vat: "À télédéclarer : espace professionnel › Déclarer › TVA (EFI), ou transmis par votre expert-comptable (EDI)."
       results: "À télédéclarer : espace professionnel › Déclarer › Résultat IS/RSI (EFI), ou transmis par votre expert-comptable (EDI-TDFC)."

@@ -41,6 +41,10 @@ French company tax returns computed from the books (`Base\Ledger\Tax\France`), o
 - `Tax\France\CorporateTaxBalance` (`fr.2572`, « Relevé de solde 2572 », obligation `fr.is.balance`) on
   `Tax\France\Form2572` (2026): I-A01/I-A02 on the year's 2065 (closed, else computed from the books), II-D01 the
   year's closed 2571s (else 444's debits), the balance 01/11 or the excess 06/12; the credits typed.
+- `Tax\France\VatPeriodicReturn` (`fr.3310-ca3`, « CERFA 3310-CA3 », obligations `fr.vat.ca3.quarterly|monthly`) on
+  `Form3310CA3`: A1, B2, E2, the rates, 17, 19, 20 (the services' VAT on receipt), 22 from the previous CA3's 27 (the
+  first after the simplified regime: the last CA12E's 51, not verified); applies to the normal regime and to the
+  simplified one from 1 January 2027.
 - Deprecated, removed in 4.0: `Report\VatReturn`'s keys `boxes`, `ca12`, `form` and its `RATES`,
   `Enum\VatRegime::form()` and `lastPeriod()` (the French forms are `Tax\France`'s).
 

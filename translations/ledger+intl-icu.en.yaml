@@ -654,6 +654,10 @@ tax:
       Z5: "Total de l'accise sur les énergies dû par les consommateurs"
       AB: "Total à payer acquitté par la société tête de groupe (3310-CA3G)"
       "32": "Total à payer (lignes 28 + 29 + Z5 – AB)"
+      document: "Form 3310-CA3"
+      note:
+        left: "Typed: annex 3310-A (line 29), the energy excise, the credit refund (line 26), the operations of the overseas departments, Corsica, petroleum products and imports."
+        after_ca12: "First CA3 after the simplified regime: line 22 carries the credit (line 51) of the last CA12E - not verified, to confirm."
     filing:
       vat: "Filed online: professional space › Déclarer › TVA (EFI), or sent by your accountant (EDI)."
       results: "Filed online: professional space › Déclarer › Résultat IS/RSI (EFI), or sent by your accountant (EDI-TDFC)."
