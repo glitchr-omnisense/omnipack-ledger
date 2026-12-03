@@ -551,7 +551,7 @@ tax:
     closed_already: "{document} {period} : clôturé, à rouvrir pour le modifier."
   # The worksheet of the forms built on Tax\FormEdition (templates/tax/).
   worksheet:
-    subtitle: "{form}{numbered, select, yes { (cerfa n° {registration})} other {}} · millésime {edition} · du {from} au {to} {part}"
+    subtitle: "{form}{numbered, select, yes { (CERFA n° {registration})} other {}} · millésime {edition} · du {from} au {to} {part}"
     not_exact: "Le formulaire du millésime {wanted} n'est pas encore publié : celui de {edition} en tient lieu."
     closed: "Clôturée le {date} : ses données sont figées."
     open: "Ouverte : les montants suivent les écritures."
